@@ -446,7 +446,7 @@ dialog .btn { width: 100%; margin-top: 16px; }
       const sc = SAUCES.find(x => x.id === id);
       let el = live.get(key);
       if (!el) { el = document.createElement("img"); el.className = "drizzle"; el.src = img("drizzle-" + sc.dz); el.alt = ""; el._pot = img("pot-" + id); live.set(key, el); news.push(["s", key, el, i]); }
-      el.style.width = (g.R * 2) * (1 - i * .07) + "%"; el.style.filter = sc.f || "none"; el.style.setProperty("--r", [0, 90, 45][i % 3] + "deg");
+      el.style.width = (g.R * 2) * (1 - i * .07) + "%"; el.style.filter = sc.f || "none"; el.style.setProperty("--r", [0, 60, -60][i % 3] + "deg");
     });
     live.forEach((el, key) => { if (!keep.has(key)) { live.delete(key); popOut(el); } });
     // paint order: wedges, then meat, then sauces
