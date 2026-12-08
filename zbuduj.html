@@ -1,0 +1,712 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Zbuduj swój tacos – Bon Tacos</title>
+<meta name="claude:search" content="Kreator tacosa i rice boxa w stylu kiosku: składniki przeciąga się ze stalowych pojemników na duży czerwony ekran z tortillą albo miską (albo stuka), a planszę przesuwa się w bok, żeby zmienić krok. Mięso ląduje na środku, dodatki wypełniają kliny, sos rozlewa się zygzakiem, na ekranie nazwa, cena i wybrane składniki. Drag-and-drop build-your-own ordering screen like a poke bowl kiosk.">
+<meta name="description" content="Zbuduj własnego tacosa albo rice box w Bon Tacos – plac Dominikański 3, Wrocław.">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<meta name="theme-color" content="#ffffff">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Climate+Crisis&family=Poppins:wght@400;500;600;700;800;900&display=swap">
+<style>
+/* VOICE everyday and appetising, calm and quick to tap, same menu-board voice as the QR menu
+   IDEA the build-your-own counter screen: ingredient trays on the left, your tortilla or bowl on a big red screen beside them, the order written on the screen
+   PICTURE the live top-down board: meat in the centre, toppings in wedges, sauce poured in zig-zags, the tacos folds at the end
+   COLOUR white page (client's request), ink #121618, Bon Tacos red #ed1b2e, wine #9e1620 board, yellow #fec231 for the current step only
+   TYPE Climate Crisis for the wordmark and step titles + Poppins for everything else
+   LAYOUT laptop and tablet: one screen, trays | big board with the order on it; phone: full-width board band sticky on top, trays below, action bar pinned */
+:root { --ink: #121618; --bg: #ffffff; --panel: #f6f3ee; --line: #e7e1d8; --muted: #6b6359;
+  --red: #ed1b2e; --wine: #9e1620; --yellow: #fec231; --green: #1f9d55;
+  --display: "Climate Crisis", "Arial Black", Impact, sans-serif; --body: "Poppins", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --gl: max(16px, env(safe-area-inset-left, 0px)); --gr: max(16px, env(safe-area-inset-right, 0px)); --band: clamp(250px, 44svh, 460px);
+  color-scheme: light; }
+* { box-sizing: border-box; min-width: 0; }
+html, body { margin: 0; background: var(--bg); color: var(--ink); }
+body { font: 15px/1.45 var(--body); -webkit-font-smoothing: antialiased; -webkit-tap-highlight-color: transparent; overflow-x: clip; }
+img { display: block; max-width: 100%; }
+button { font: inherit; color: inherit; }
+[hidden] { display: none !important; }
+:focus-visible { outline: 3px solid var(--yellow); outline-offset: 2px; }
+
+/* header */
+.top { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; padding: max(10px, env(safe-area-inset-top, 0px)) var(--gr) 10px var(--gl); border-bottom: 1px solid var(--line); background: #fff; }
+.logo { width: 38px; height: 38px; flex: none; border-radius: 50%; overflow: hidden; box-shadow: 0 0 0 2px var(--red); }
+.brand { flex: 1; line-height: 1.15; }
+.brand b { display: block; font-family: var(--display); font-weight: 400; font-size: 19px; text-transform: uppercase; color: var(--red); letter-spacing: .01em; }
+.brand small { display: block; margin-top: 3px; font-size: 12px; color: var(--muted); }
+.chip { flex: none; display: inline-flex; align-items: center; min-height: 38px; padding: 0 16px; border-radius: 999px; border: 1px solid var(--line); font-size: 13px; font-weight: 600; color: var(--ink); text-decoration: none; }
+.chip:hover { background: var(--panel); }
+.steps { order: 3; width: 100%; list-style: none; display: flex; gap: 2px; margin: 0; padding: 0; overflow-x: auto; scrollbar-width: none; }
+.steps::-webkit-scrollbar { display: none; }
+.steps li { flex: none; }
+.steps button { display: inline-flex; align-items: center; gap: 7px; height: 34px; padding: 0 12px 0 5px; border-radius: 999px; border: 0; background: none; font-size: 13px; font-weight: 600; color: var(--muted); cursor: pointer; white-space: nowrap; }
+.steps button i { width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; font-style: normal; font-size: 11px; font-weight: 700; border: 1.5px solid var(--line); }
+.steps .done { color: var(--ink); }
+.steps .done i { background: var(--ink); border-color: var(--ink); color: #fff; }
+.steps .now { background: var(--panel); color: var(--ink); }
+.steps .now i { background: var(--yellow); border-color: var(--yellow); color: var(--ink); }
+.steps button:disabled { cursor: default; opacity: .5; }
+
+/* layout: phone first */
+.app { display: grid; gap: 14px; padding: 0 var(--gr) 0 var(--gl); }
+.screen { touch-action: pan-y; -webkit-user-select: none; user-select: none; position: sticky; top: 0; z-index: 5; height: var(--band); margin: 0 calc(-1 * var(--gr)) 0 calc(-1 * var(--gl)); display: grid; place-items: center; container-type: size; overflow: hidden;
+  background: radial-gradient(120% 95% at 50% 42%, #b71f2c, var(--wine) 58%, #690c15); }
+.pick { display: flex; flex-direction: column; }
+
+/* the board */
+.stage { position: relative; width: min(94cqw, 92cqh); aspect-ratio: 1; }
+.base { position: absolute; left: 50%; top: 50%; width: 88%; transform: translate(-50%, -50%); transition: opacity .3s, transform .45s ease; filter: drop-shadow(0 12px 16px rgba(40, 0, 6, .5)); }
+.layers { position: absolute; inset: 0; transition: opacity .35s, transform .45s ease; }
+.pile { position: absolute; height: auto; filter: drop-shadow(0 6px 6px rgba(40, 0, 6, .35)); transform: translate(-50%, -50%) rotate(var(--r)); transition: left .35s ease, top .35s ease, width .35s ease; pointer-events: none; }
+.drizzle, .pour { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%) rotate(var(--r)); pointer-events: none; }
+.drizzle { opacity: .95; height: auto; }
+.pour { aspect-ratio: 1; z-index: 4; }
+.pour-pot { position: absolute; width: 26%; transform: translate(-50%, -50%) rotate(calc(-1 * var(--r))); filter: drop-shadow(0 10px 8px rgba(18, 22, 24, .4)); }
+.wedge { position: absolute; inset: 0; pointer-events: none; transform: rotate(var(--a)); transition: transform .45s cubic-bezier(.3, .8, .3, 1);
+  -webkit-mask-image: conic-gradient(transparent 0deg, #000 var(--f), #000 calc(var(--s) - var(--f)), transparent var(--s));
+  mask-image: conic-gradient(transparent 0deg, #000 var(--f), #000 calc(var(--s) - var(--f)), transparent var(--s)); }
+.wedge-in { position: absolute; inset: 0; }
+.wedge img { position: absolute; height: auto; transform: translate(-50%, -50%) rotate(var(--r)); }
+.tilt { position: relative; transition: transform .35s cubic-bezier(.2, .8, .3, 1); will-change: transform; }
+.tilt.live { transition: none; }
+.ring { position: absolute; inset: 3%; z-index: 7; border-radius: 50%; pointer-events: none; opacity: 0; transform: scale(.92); transition: opacity .2s, transform .25s cubic-bezier(.2, .9, .3, 1.3); }
+.ring::before { content: ""; position: absolute; inset: 0; border-radius: 50%; border: 3px dashed rgba(255, 255, 255, .7); animation: spin 14s linear infinite; }
+.ring span { position: absolute; left: 50%; top: 9%; transform: translate(-50%, -50%); padding: 8px 16px; border-radius: 999px; background: #fff; color: var(--ink); font-weight: 700; font-size: 14px; white-space: nowrap; box-shadow: 0 8px 20px -8px rgba(0, 0, 0, .5); transition: background .2s; }
+.drop-ready .ring { opacity: 1; transform: scale(1); }
+.drop-ready .hint { opacity: 0; }
+.hint { transition: opacity .2s; }
+.drop-hot .ring { transform: scale(1.05); }
+.drop-hot .ring::before { border-color: var(--yellow); border-style: solid; }
+.drop-hot .ring span { background: var(--yellow); }
+@keyframes spin { to { transform: rotate(360deg); } }
+.ghost-drag { position: fixed; left: 0; top: 0; z-index: 60; height: auto; pointer-events: none; will-change: transform; filter: drop-shadow(0 18px 16px rgba(18, 22, 24, .38)); }
+body.dragging, body.dragging * { cursor: grabbing !important; -webkit-user-select: none; user-select: none; }
+.flyer { position: fixed; z-index: 50; height: auto; pointer-events: none; will-change: transform; filter: drop-shadow(0 14px 12px rgba(18, 22, 24, .35)); }
+.final { position: absolute; left: 50%; top: 52%; width: 74%; transform: translate(-50%, -50%) scale(.6); opacity: 0; transition: opacity .4s .25s, transform .5s .25s cubic-bezier(.2, .9, .3, 1.2); filter: drop-shadow(0 12px 14px rgba(40, 0, 6, .5)); }
+.stage.folded .base { opacity: 0; transform: translate(-50%, -50%) scale(.55); }
+.stage.folded .layers { opacity: 0; transform: scale(.55); }
+.stage.folded .final { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+.hint { position: absolute; left: 50%; bottom: 14px; transform: translateX(-50%); padding: 6px 14px; border-radius: 999px; background: rgba(18, 22, 24, .55); color: #fff; font-weight: 600; font-size: 13px; white-space: nowrap; }
+.hint:empty { display: none; }
+.stamp { position: absolute; right: 16px; top: 16px; z-index: 6; padding: 7px 14px 6px; border-radius: 10px; background: var(--yellow); font-family: var(--display); font-size: 15px; text-transform: uppercase; transform: rotate(6deg) scale(0); transition: transform .35s .45s cubic-bezier(.2, .9, .3, 1.4); }
+.screen.finished .stamp { transform: rotate(6deg) scale(1); }
+
+/* step head and trays */
+.head { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: 2px 12px; padding: 16px 0 12px; scroll-margin-top: calc(var(--band) + 4px); }
+.kicker { grid-column: 1 / -1; font-size: 13px; font-weight: 600; color: var(--red); }
+.head h1 { margin: 0; font-family: var(--display); font-weight: 400; text-transform: uppercase; font-size: clamp(22px, 6vw, 30px); line-height: 1.02; text-wrap: balance; }
+.count { padding: 4px 10px; border-radius: 999px; background: var(--panel); font-size: 13px; font-weight: 700; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.sub { grid-column: 1 / -1; margin: 4px 0 0; color: var(--muted); font-size: 14px; }
+.sub.warn { color: var(--red); font-weight: 600; }
+.how { grid-column: 1 / -1; display: flex; align-items: center; gap: 7px; margin: 6px 0 0; font-size: 13px; font-weight: 600; color: var(--ink); }
+.how::before { content: ""; width: 18px; height: 18px; flex: none; background: var(--red); -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 9l-3 3 3 3M9 5l3-3 3 3M15 19l-3 3-3-3M19 9l3 3-3 3M2 12h20M12 2v20'/%3E%3C/svg%3E") center / contain no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 9l-3 3 3 3M9 5l3-3 3 3M15 19l-3 3-3-3M19 9l3 3-3 3M2 12h20M12 2v20'/%3E%3C/svg%3E") center / contain no-repeat; }
+.how:empty { display: none; }
+.opts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; align-content: start; }
+.opts.two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.opt { position: relative; display: flex; flex-direction: column; gap: 4px; padding: 5px 5px 10px; border-radius: 14px; border: 1px solid var(--line); background: #fff; cursor: pointer; text-align: left; transition: border-color .15s, box-shadow .15s, transform .1s; }
+.opt:hover { border-color: #cbc2b5; box-shadow: 0 6px 16px -10px rgba(18, 22, 24, .45); }
+.opt:active { transform: scale(.98); }
+.opt { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; touch-action: manipulation; }
+.opt img { -webkit-user-drag: none; pointer-events: none; }
+.opts.drag .opt:not(.locked) { cursor: grab; }
+.opt.lifted { opacity: .4; transform: scale(.95); border-style: dashed; }
+.opt img { width: 100%; aspect-ratio: 4 / 3; object-fit: contain; padding: 6px; border-radius: 10px; background: var(--panel); margin-bottom: 4px; }
+.opt .nm, .opt .ds, .opt .pr { padding: 0 5px; }
+.opt .nm { font-weight: 600; font-size: 13px; line-height: 1.25; }
+.opt .ds { font-size: 12px; color: var(--muted); line-height: 1.35; }
+.opt .pr { margin-top: auto; padding-top: 4px; font-weight: 700; font-size: 13px; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.opt[aria-pressed="true"] { border-color: var(--red); box-shadow: inset 0 0 0 1px var(--red); }
+.opt[aria-pressed="true"]::after { content: ""; position: absolute; right: 10px; top: 10px; width: 24px; height: 24px; border-radius: 50%; box-shadow: 0 0 0 2px #fff;
+  background: var(--red) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6 12.5l4 4 8-9' fill='none' stroke='%23fff' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / 15px no-repeat; }
+.opt.locked { cursor: default; border-color: var(--line); box-shadow: none; }
+.opt.locked:hover { box-shadow: none; }
+.opt.locked::after { content: "W zestawie"; width: auto; height: auto; padding: 3px 9px; border-radius: 999px; background: var(--ink); color: #fff; font-size: 11px; font-weight: 600; box-shadow: none; }
+.opt.big { padding: 6px 6px 12px; }
+.opt.big .nm { font-size: 16px; font-weight: 700; }
+.opt.big .pr { font-size: 14px; }
+.opt.pot img { aspect-ratio: 4 / 3; padding: 8px 18%; }
+.veg { display: inline-block; margin-left: 4px; padding: 1px 6px; border-radius: 6px; background: #e3f3e8; color: var(--green); font-size: 11px; font-weight: 700; vertical-align: 1px; }
+
+.summary { grid-column: 1 / -1; display: grid; gap: 14px; }
+.summary dl { margin: 0; display: grid; grid-template-columns: 6.5em minmax(0, 1fr); gap: 8px 12px; font-size: 15px; padding: 14px 16px; border-radius: 14px; background: var(--panel); }
+.summary dt { color: var(--muted); }
+.summary dd { margin: 0; font-weight: 600; }
+.summary .big { font-weight: 800; font-size: clamp(30px, 8vw, 40px); line-height: 1; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.btns { display: grid; gap: 8px; }
+.btns .btn { width: 100%; }
+
+.bar { position: sticky; bottom: 0; z-index: 6; display: flex; align-items: center; gap: 10px; margin: 16px calc(-1 * var(--gr)) 0 calc(-1 * var(--gl)); padding: 10px var(--gr) max(10px, env(safe-area-inset-bottom, 0px)) var(--gl); background: rgba(255, 255, 255, .96); backdrop-filter: blur(8px); border-top: 1px solid var(--line); }
+.btotal { flex: 1; text-align: center; font-weight: 700; font-size: 17px; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.btn { min-height: 48px; padding: 0 22px; border-radius: 12px; border: 0; cursor: pointer; font-weight: 700; font-size: 15px; }
+.btn.go { background: var(--red); color: #fff; }
+.btn.go:hover { background: #d4142a; }
+.btn.go:disabled { background: #efc0c5; cursor: not-allowed; }
+.btn.ghost { background: #fff; border: 1px solid var(--line); }
+.btn.ghost:hover { background: var(--panel); }
+.btn.ghost:disabled { opacity: .4; cursor: default; background: #fff; }
+.btn.yel { background: var(--yellow); color: var(--ink); }
+
+/* order shown on the board (tablet and laptop) */
+.info, .chips { display: none; }
+.total { display: flex; justify-content: space-between; align-items: baseline; margin-top: 16px; padding-top: 14px; border-top: 1px dashed #cfc5b5; font-weight: 600; }
+.total b { font-size: 26px; font-weight: 800; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.fine { margin: 10px 0 0; color: var(--muted); font-size: 12px; }
+
+dialog { width: min(520px, calc(100% - 24px)); border: 0; border-radius: 22px; padding: 26px; color: var(--ink); background: #fff; }
+dialog::backdrop { background: rgba(18, 22, 24, .6); }
+dialog h2 { margin: 0 0 4px; font-family: var(--display); font-weight: 400; font-size: clamp(28px, 8vw, 40px); line-height: 1; text-transform: uppercase; color: var(--red); }
+dialog ul { list-style: none; padding: 0; margin: 16px 0; display: grid; gap: 10px; font-size: 19px; font-weight: 600; }
+dialog ul span { display: block; font-size: 13px; color: var(--muted); font-weight: 500; }
+dialog .btn { width: 100%; margin-top: 16px; }
+
+/* tablet and laptop: one screen, nothing scrolls but the trays */
+@media (min-width: 760px) and (min-height: 560px) {
+  body { height: 100svh; display: flex; flex-direction: column; overflow: hidden; }
+  .top { flex: none; flex-wrap: nowrap; padding-block: 12px; }
+  .brand { flex: none; }
+  .steps { order: 0; width: auto; flex: 1; justify-content: center; }
+  .app { flex: 1; min-height: 0; grid-template-columns: minmax(320px, 400px) minmax(0, 1fr); grid-template-areas: "pick screen"; gap: 20px; padding-block: 16px; width: 100%; max-width: 1680px; margin: 0 auto; }
+  .screen { grid-area: screen; position: relative; height: auto; margin: 0; border-radius: 24px; }
+  .pick { grid-area: pick; min-height: 0; }
+  .head { padding-top: 0; }
+  .opts { flex: 1; min-height: 0; overflow-y: auto; margin: 0 -6px; padding: 2px 6px 12px; scrollbar-width: thin; }
+  .bar { position: static; margin: 0; padding: 12px 0 0; background: none; backdrop-filter: none; }
+  .bar .btotal { visibility: hidden; }
+  .stage { width: min(88cqw, calc(100cqh - 150px)); }
+  .info { display: flex; position: absolute; left: 0; right: 0; top: 0; justify-content: space-between; align-items: flex-start; gap: 16px; padding: 22px 26px; color: #fff; }
+  .info .who { display: block; font-size: 13px; color: rgba(255, 255, 255, .7); }
+  .info div b { display: block; font-family: var(--display); font-weight: 400; font-size: clamp(20px, 2.2vw, 28px); line-height: 1.05; text-transform: uppercase; }
+  .rtotal { font-size: clamp(22px, 2.3vw, 30px); font-weight: 800; white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .chips { display: flex; position: absolute; left: 0; right: 0; bottom: 0; flex-wrap: wrap; justify-content: center; gap: 6px; list-style: none; margin: 0; padding: 0 26px 22px; }
+  .chips button { padding: 5px 12px; border: 0; border-radius: 999px; background: rgba(255, 255, 255, .14); color: #fff; font-size: 13px; font-weight: 600; white-space: nowrap; cursor: pointer; transition: background .15s; }
+  .chips button:hover:not(:disabled) { background: rgba(255, 255, 255, .28); }
+  .chips button:not(:disabled)::after { content: "×"; margin-left: 6px; opacity: .6; }
+  .chips button:hover:not(:disabled)::after { opacity: 1; }
+  .chips button:disabled { cursor: default; }
+  .drop-hot { box-shadow: inset 0 0 0 4px var(--yellow); }
+}
+@media (min-width: 1200px) and (min-height: 560px) { .app { grid-template-columns: minmax(360px, 420px) minmax(0, 1fr); } }
+@media (min-width: 760px) and (max-width: 1099px) and (min-height: 560px) { .opts { grid-template-columns: repeat(2, minmax(0, 1fr)); } .brand small { display: none; } }
+@media (max-width: 380px) { .opts { gap: 8px; } .opt .nm { font-size: 12px; } }
+@media (prefers-reduced-motion: reduce) { .base, .layers, .final, .stamp, .pile, .wedge, .tilt, .ring { transition: none; } .ring::before { animation: none; } }
+</style>
+</head>
+<body>
+<header class="top">
+  <a class="logo" href="index.html" aria-label="Wróć do menu"><img src="favicon.svg" alt="" width="38" height="38"></a>
+  <div class="brand"><b>Zbuduj swój</b><small>Tacos albo rice box, krok po kroku</small></div>
+  <ol class="steps" id="steps" aria-label="Kroki"></ol>
+  <a class="chip" href="index.html">Menu</a>
+</header>
+<main class="app">
+  <div class="screen" id="screen">
+    <div class="tilt" id="tilt"><div class="stage" id="stage" aria-hidden="true">
+      <img class="base ghost" id="base" src="img/zbuduj/base-tortilla-open.webp" alt="">
+      <div class="layers" id="layers"></div>
+      <img class="final" id="final" src="img/zbuduj/final-tacos-closed.webp" alt="">
+      <span class="hint" id="hint">Wybierz bazę</span>
+      <span class="stamp">Gotowe!</span>
+      <div class="ring"><span id="ringtxt">Upuść tutaj</span></div>
+    </div></div>
+    <div class="info">
+      <div><span class="who">Twoje zamówienie</span><b id="rtitle">Twój zestaw</b></div>
+      <b class="rtotal" id="rtotal"></b>
+    </div>
+    <ul class="chips" id="rlist"></ul>
+  </div>
+  <section class="pick">
+    <div class="head"><span class="kicker" id="kicker"></span><h1 id="title">Tacos czy rice box?</h1><span class="count" id="count" hidden></span><p class="sub" id="sub"></p><p class="how" id="how"></p></div>
+    <div class="opts" id="opts"></div>
+    <div class="bar">
+      <button class="btn ghost" id="back" type="button">Wstecz</button>
+      <span class="btotal" id="btotal"></span>
+      <button class="btn go" id="next" type="button">Dalej</button>
+    </div>
+  </section>
+</main>
+<dialog id="ticket" aria-labelledby="ttitle">
+  <h2 id="ttitle">Tacos</h2>
+  <p class="fine">Pokaż ten ekran przy kasie.</p>
+  <ul id="tlist"></ul>
+  <div class="total"><span>Razem</span><b id="ttotal"></b></div>
+  <button class="btn go" id="tclose" type="button">Zamknij</button>
+</dialog>
+
+<script>
+{
+  // Limits and prices: change here if the restaurant's rules differ.
+  const CFG = { meatMax: 1, topMax: 4, sauceMaxTacos: 2, sauceMaxRice: 2, base: 25, gratine: 4.5 };
+  const BASES = [
+    { id: "tacos", n: "Tacos", d: "Tortilla z grilla, frytki i sos fromage w środku", img: "final-tacos-closed", stage: "base-tortilla-open" },
+    { id: "rice", n: "Rice box", d: "Maślany ryż w misce, wszystko na wierzchu", img: "base-bowl-rice", stage: "base-bowl-rice" }
+  ];
+  const MEATS = [
+    ["crispy-chicken-strips", "Chrupiące paski kurczaka"], ["chicken-cream-sauce", "Kurczak w sosie śmietanowym"],
+    ["curry-chicken", "Kurczak curry"], ["ground-beef", "Mielona wołowina"], ["spicy-breaded-chicken", "Ostry kurczak w panierce"],
+    ["cordon-bleu", "Cordon bleu"], ["chicken-tenders", "Tenders z kurczaka"], ["falafel", "Falafel", true]
+  ].map(([id, n, veg]) => ({ id, n, veg }));
+  const TOPS = [
+    ["fries", "Frytki"], ["lettuce", "Sałata"], ["tomato", "Pomidor"], ["cheddar", "Cheddar"], ["mozzarella", "Mozzarella"],
+    ["pickles", "Ogórki konserwowe"], ["fried-onions", "Prażona cebulka"], ["roasted-pepper", "Pieczona papryka"],
+    ["jalapeno", "Jalapeño"], ["parsley", "Natka pietruszki"]
+  ].map(([id, n]) => ({ id, n }));
+  // drizzle photo + CSS filter that turns it into this sauce's colour
+  const SAUCES = [
+    ["fromage", "Sos fromage", "white", ""], ["bbq", "BBQ", "brown", ""], ["andalouse", "Andalouse", "orange", ""],
+    ["1000-island", "1000 Wysp", "orange", "saturate(.55) brightness(1.18)"], ["sweet-curry", "Słodki curry", "yellow", "saturate(.9) brightness(.95)"],
+    ["honey-mustard", "Miodowo-musztardowy", "yellow", "brightness(1.05) saturate(1.2)"], ["algerienne", "Algierski", "orange", "hue-rotate(-8deg) saturate(1.2)"],
+    ["samurai", "Samurai", "orange", "hue-rotate(-14deg) brightness(.85) saturate(1.3)"],
+    ["avocado-mayo", "Majonez-awokado", "white", "sepia(1) hue-rotate(40deg) saturate(1.5) brightness(1.08)"],
+    ["sweet-chili", "Słodkie chili", "orange", "hue-rotate(-25deg) saturate(1.6)"], ["sweet-sour", "Słodko-kwaśny", "orange", "hue-rotate(-12deg) saturate(1.4)"]
+  ].map(([id, n, dz, f]) => ({ id, n, dz, f }));
+  const NAME = {}; [...MEATS, ...TOPS, ...SAUCES].forEach(x => { NAME[x.id] = x.n; });
+
+  const $ = id => document.getElementById(id);
+  const img = s => "img/zbuduj/" + s + ".webp";
+  const zl = v => v.toFixed(2).replace(".", ",") + " zł";
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const hash = s => { let h = 7; for (const c of s) h = (h * 31 + c.charCodeAt(0)) % 1000003; return h; };
+
+  let S = { base: null, meat: [], top: [], sauce: [], gratine: false, step: 0, reached: 0 };
+  try { const saved = JSON.parse(sessionStorage.getItem("bt-build") || "null"); if (saved && saved.meat) S = saved; } catch (e) {}
+
+  const tacos = () => S.base === "tacos";
+  function steps() {
+    const list = [
+      { id: "base", tab: "Baza", t: "Tacos czy rice box?", s: "Wybierz, co budujesz." },
+      { id: "meat", tab: "Mięso", t: "Wybierz mięso", s: "Jedno do wyboru." },
+      { id: "top", tab: "Dodatki", t: "Dodatki", s: tacos() ? "Frytki są w każdym tacosie. Dobierz do " + CFG.topMax + "." : "Dobierz do " + CFG.topMax + "." },
+      { id: "sauce", tab: "Sos", t: "Sos", s: tacos() ? "Sos fromage jest w środku. Dobierz do " + CFG.sauceMaxTacos + "." : "Wybierz 1 lub " + CFG.sauceMaxRice + "." },
+      { id: "gratine", tab: "Gratiné", t: "Klasyczny czy gratiné?", s: "Gratiné to zapiekany ser na wierzchu, +" + zl(CFG.gratine) + "." },
+      { id: "done", tab: "Gotowe", t: "Gotowe!", s: "Pokaż zamówienie przy kasie albo skopiuj je." }
+    ];
+    return S.base === "rice" ? list.filter(x => x.id !== "gratine") : list;
+  }
+  const cur = () => steps()[S.step];
+  const price = () => S.base ? CFG.base + (tacos() && S.gratine ? CFG.gratine : 0) : null;
+  const topsAll = () => (tacos() ? ["fries"] : []).concat(S.top);
+  const saucesAll = () => (tacos() ? ["fromage"] : []).concat(S.sauce);
+  const sauceMax = () => tacos() ? CFG.sauceMaxTacos : CFG.sauceMaxRice;
+  const title = () => !S.base ? "Twój zestaw" : tacos() ? (S.gratine ? "Tacos gratiné" : "Tacos") : "Rice box";
+  function ready(id) {
+    if (id === "base") return !!S.base;
+    if (id === "meat") return S.meat.length >= 1;
+    if (id === "sauce") return tacos() || S.sauce.length >= 1;
+    return true;
+  }
+
+  function card(o, kind, on, extra) {
+    const pic = kind === "pot" ? "pot-" + o.id : kind === "tile" ? "tile-" + o.id : o.img;
+    return '<button type="button" class="opt ' + (kind === "pot" ? "pot " : "") + (kind === "big" ? "big " : "") + (extra || "") + '" data-id="' + esc(o.id) + '" aria-pressed="' + on + '">' +
+      '<img src="' + img(pic) + '" alt="" loading="lazy" decoding="async" draggable="false">' +
+      '<span class="nm">' + esc(o.n) + (o.veg ? '<span class="veg">wege</span>' : "") + "</span>" +
+      (o.d ? '<span class="ds">' + esc(o.d) + "</span>" : "") + (o.p ? '<span class="pr">' + esc(o.p) + "</span>" : "") + "</button>";
+  }
+  function lines() {
+    const out = [];
+    if (S.meat.length) out.push(["Mięso", S.meat.map(i => NAME[i]).join(", ")]);
+    if (topsAll().length) out.push(["Dodatki", topsAll().map(i => NAME[i]).join(", ")]);
+    if (saucesAll().length && S.step >= steps().findIndex(x => x.id === "sauce")) out.push(["Sosy", saucesAll().map(i => NAME[i]).join(", ")]);
+    if (tacos() && S.step >= steps().findIndex(x => x.id === "gratine")) out.push(["Wersja", S.gratine ? "Gratiné" : "Klasyczna"]);
+    return out;
+  }
+
+  function renderOpts() {
+    const st = cur(), box = $("opts");
+    box.className = "opts" + (st.id === "base" || st.id === "gratine" ? " two" : "") + (DRAG.includes(st.id) ? " drag" : "");
+    if (st.id === "base") box.innerHTML = BASES.map(b => card(Object.assign({ p: zl(CFG.base) }, b), "big", S.base === b.id)).join("");
+    if (st.id === "meat") box.innerHTML = MEATS.map(m => card(m, "tile", S.meat.includes(m.id))).join("");
+    if (st.id === "top") box.innerHTML = TOPS.filter(t => tacos() || t.id !== "fries")
+      .map(t => tacos() && t.id === "fries" ? card(t, "tile", true, "locked") : card(t, "tile", S.top.includes(t.id))).join("");
+    if (st.id === "sauce") box.innerHTML = SAUCES.map(s => tacos() && s.id === "fromage" ? card(s, "pot", true, "locked") : card(s, "pot", S.sauce.includes(s.id))).join("");
+    if (st.id === "gratine") box.innerHTML = [
+      { id: "classic", n: "Klasyczny", d: "Złota tortilla z grilla", img: "final-tacos-closed", p: zl(CFG.base) },
+      { id: "gratine", n: "Gratiné", d: "Zapiekany ser na wierzchu", img: "final-tacos-gratine", p: zl(CFG.base + CFG.gratine) }
+    ].map(o => card(o, "big", (o.id === "gratine") === S.gratine)).join("");
+    if (st.id === "done") box.innerHTML = '<div class="summary"><dl>' +
+      lines().map(([k, v]) => "<dt>" + esc(k) + "</dt><dd>" + esc(v) + "</dd>").join("") +
+      '</dl><div class="big">' + zl(price()) + '</div><div class="btns">' +
+      '<button class="btn go" type="button" data-act="show">Pokaż przy kasie</button>' +
+      '<button class="btn yel" type="button" data-act="copy">Kopiuj zamówienie</button>' +
+      '<button class="btn ghost" type="button" data-act="again">Zbuduj od nowa</button></div>' +
+      '<p class="fine" id="copied" aria-live="polite"></p></div>';
+  }
+
+  const DRAG = ["base", "meat", "top", "sauce"];
+  const fine = matchMedia("(hover: hover) and (pointer: fine)").matches;
+  let lastP = null;
+  const live = new Map();
+  const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  let fly = null;      // set by a tap on a tray or pot: { key, from: DOMRect, pot }
+  let popBase = false, wasDone = false, geoKey = "";
+  // Like the poke kiosk: meat in the middle, every topping fills its own wedge of the base (fixed slots, so nothing overlaps).
+  function geo() {
+    const t = tacos(), slots = CFG.topMax + (t ? 1 : 0);
+    return { R: t ? 42.5 : 37.5, c: t ? 34 : 31, slots, span: 360 / slots, start: t ? -36 : -45 };
+  }
+  function wedgeBox(g) {
+    // centre of one wedge (drawn from 12 o'clock clockwise) and how big a pile must be to fill it
+    const inR = g.c / 2 * .72, half = g.span / 2 * Math.PI / 180, rc = (inR + g.R) / 2;
+    const cx = rc * Math.sin(half), cy = -rc * Math.cos(half);
+    const pts = [[0, -g.R], [g.R * Math.sin(2 * half), -g.R * Math.cos(2 * half)], [0, -inR], [inR * Math.sin(2 * half), -inR * Math.cos(2 * half)]];
+    const far = Math.max(...pts.map(([x, y]) => Math.hypot(x - cx, y - cy)));
+    return { inR, x: 50 + cx, y: 50 + cy, w: far * 2 / .8 };
+  }
+  function bump() { if (!calm) $("stage").animate([{ transform: "scale(1)" }, { transform: "scale(1.03)" }, { transform: "scale(1)" }], { duration: 280, easing: "ease-out" }); }
+  // A copy of the tapped picture flies in an arc from the tray to its place on the board.
+  function flight(src, from, tx, ty, tw, rot, land) {
+    const fx = from.left + from.width / 2, fy = from.top + from.height / 2, dx = tx - fx, dy = ty - fy;
+    const w0 = Math.min(from.width, from.height * 1.4), k = tw / w0, lift = Math.min(140, Math.abs(dy) * .3 + 50);
+    const c = document.createElement("img"); c.src = src; c.alt = ""; c.className = "flyer";
+    c.style.left = fx + "px"; c.style.top = fy + "px"; c.style.width = w0 + "px";
+    document.body.appendChild(c);
+    c.animate([
+      { transform: "translate(-50%,-50%) scale(1)" },
+      { transform: "translate(-50%,-50%) translate(" + dx * .5 + "px," + (dy * .5 - lift) + "px) scale(" + ((1 + k) / 2 * 1.1) + ") rotate(" + rot / 2 + "deg)", offset: .5 },
+      { transform: "translate(-50%,-50%) translate(" + dx + "px," + dy + "px) scale(" + k + ") rotate(" + rot + "deg)" }
+    ], { duration: 600, easing: "cubic-bezier(.45,0,.3,1)" }).onfinish = () => { c.remove(); land(); };
+  }
+  function popOut(el) {
+    if (calm) { el.remove(); return; }
+    el.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 220, easing: "ease-in" }).onfinish = () => el.remove();
+  }
+  function makeWedge(id, g, wb) {
+    const el = document.createElement("div"); el.className = "wedge";
+    const f = 5, s = g.span + 2 * f;   // wedges overlap a little and fade into each other
+    el.style.setProperty("--s", s + "deg"); el.style.setProperty("--f", f * 2 + "deg");
+    const inner = document.createElement("div"); inner.className = "wedge-in";
+    inner.style.webkitMaskImage = inner.style.maskImage = "radial-gradient(circle closest-side, transparent " + (wb.inR * 2) + "%, #000 " + (wb.inR * 2 + 6) + "%, #000 " + (g.R * 2 - 3) + "%, transparent " + (g.R * 2 + 1) + "%)";
+    const im = document.createElement("img"); im.src = img("pile-" + id); im.alt = "";
+    im.style.left = wb.x + "%"; im.style.top = wb.y + "%"; im.style.width = wb.w + "%";
+    im.style.setProperty("--r", (hash(id) % 360) + "deg");
+    inner.appendChild(im); el.appendChild(inner); el._img = im; el._f = f;
+    return el;
+  }
+  // The pot travels in a zig-zag over the base and the sauce line appears behind it.
+  function pour(el, potSrc, from, i) {
+    if (calm) return;
+    const run = 1000, rows = 9, wrap = document.createElement("div");
+    wrap.className = "pour"; wrap.style.cssText = el.style.cssText; wrap.style.filter = ""; wrap.style.zIndex = 5;
+    const pot = document.createElement("img"); pot.src = potSrc; pot.alt = ""; pot.className = "pour-pot";
+    const xs = i => (i % 2 ? 84 : 16) + "%", ys = i => (4 + i * 92 / (rows - 1)) + "%";
+    pot.style.left = xs(0); pot.style.top = ys(0); pot.style.opacity = "0";
+    wrap.appendChild(pot); $("layers").appendChild(wrap);
+    el.style.clipPath = "inset(0 0 100% 0)";
+    const go = () => {
+      pot.style.opacity = "";
+      const frames = []; for (let k = 0; k < rows; k++) frames.push({ left: xs(k), top: ys(k) });
+      pot.animate(frames, { duration: run, easing: "linear" });
+      pot.animate([{ transform: "translate(-50%,-50%) rotate(calc(-1 * var(--r))) scale(1)" }, { transform: "translate(-50%,-50%) rotate(calc(-1 * var(--r))) scale(1.08)" }], { duration: run / 4, iterations: 4, direction: "alternate" });
+      el.animate([{ clipPath: "inset(0 0 100% 0)" }, { clipPath: "inset(0 0 0% 0)" }], { duration: run, easing: "linear" }).onfinish = () => {
+        el.style.clipPath = "";
+        pot.animate([{ opacity: 1, top: ys(rows - 1) }, { opacity: 0, top: "120%" }], { duration: 260, easing: "ease-in" }).onfinish = () => wrap.remove();
+      };
+    };
+    if (from) requestAnimationFrame(() => {
+      const r = pot.getBoundingClientRect();
+      flight(potSrc, from, r.left + r.width / 2, r.top + r.height / 2, r.width, 0, go);
+    });
+    else setTimeout(go, 150 + i * (run + 300));
+  }
+  function renderStage() {
+    const stage = $("stage"), base = $("base"), st = cur();
+    const b = BASES.find(x => x.id === S.base) || BASES[0];
+    const want = img(b.stage);
+    if (!base.src.endsWith(want)) base.src = want;
+    base.classList.toggle("ghost", !S.base);
+    const sid = st.id;
+    $("hint").textContent = !S.base ? "Przeciągnij bazę tutaj" : sid === "meat" && !S.meat.length ? "Przeciągnij mięso tutaj" :
+      sid === "top" && !S.top.length ? "Przeciągnij dodatki tutaj" : sid === "sauce" && !S.sauce.length ? "Przeciągnij sos tutaj" : "";
+    $("ringtxt").textContent = !S.base ? "Upuść, żeby zacząć" : sid === "sauce" ? "Polej tutaj" : "Upuść tutaj";
+    if (popBase && !calm) base.animate([{ transform: "translate(-50%,-50%) scale(.6) rotate(-25deg)", opacity: 0 }, { transform: "translate(-50%,-50%) scale(1.05) rotate(4deg)", opacity: 1, offset: .7 }, { transform: "translate(-50%,-50%) scale(1) rotate(0)" }], { duration: 520, easing: "cubic-bezier(.2,.9,.3,1)" });
+    popBase = false;
+    const g = geo(), wb = wedgeBox(g), key0 = S.base + g.slots;
+    if (key0 !== geoKey) { live.forEach(el => el.remove()); live.clear(); geoKey = key0; }
+    const sIdx = steps().findIndex(x => x.id === "sauce");
+    const sauces = S.step >= sIdx ? saucesAll() : S.sauce;
+    const keep = new Set(), news = [];
+    // meat: one pile in the middle, on top of the wedges
+    S.meat.forEach(id => {
+      const key = "m-" + id; keep.add(key);
+      let el = live.get(key);
+      if (!el) { el = document.createElement("img"); el.className = "pile"; el.src = img("pile-" + id); el.alt = ""; live.set(key, el); news.push(["m", key, el]); }
+      el.style.left = "50%"; el.style.top = "50%"; el.style.width = g.c + "%"; el.style.setProperty("--r", (hash(id) % 50 - 25) + "deg");
+    });
+    topsAll().forEach((id, i) => {
+      const key = "t-" + id; keep.add(key);
+      let el = live.get(key);
+      if (!el) { el = makeWedge(id, g, wb); live.set(key, el); news.push(["t", key, el]); }
+      el.style.setProperty("--a", (g.start + i * g.span - el._f) + "deg");
+    });
+    sauces.forEach((id, i) => {
+      const key = "s-" + id; keep.add(key);
+      const sc = SAUCES.find(x => x.id === id);
+      let el = live.get(key);
+      if (!el) { el = document.createElement("img"); el.className = "drizzle"; el.src = img("drizzle-" + sc.dz); el.alt = ""; el._pot = img("pot-" + id); live.set(key, el); news.push(["s", key, el, i]); }
+      el.style.width = (g.R * 2) * (1 - i * .07) + "%"; el.style.filter = sc.f || "none"; el.style.setProperty("--r", [0, 90, 45][i % 3] + "deg");
+    });
+    live.forEach((el, key) => { if (!keep.has(key)) { live.delete(key); popOut(el); } });
+    // paint order: wedges, then meat, then sauces
+    const lay = $("layers");
+    ["t", "m", "s"].forEach(k => live.forEach((el, key) => { if (key[0] === k && el.parentNode !== lay) lay.appendChild(el); }));
+    ["t", "m", "s"].forEach(k => live.forEach((el, key) => { if (key[0] === k) el.style.zIndex = k === "t" ? 1 : k === "m" ? 2 : 3; }));
+    news.forEach(([kind, key, el, i]) => {
+      const mine = fly && fly.key === key && !calm ? fly : null;
+      if (kind === "s") { pour(el, el._pot, mine && mine.from, mine ? 0 : i); return; }
+      const target = kind === "t" ? el._img : el;
+      const rot = kind === "t" ? "" : "rotate(" + el.style.getPropertyValue("--r") + ")";
+      const spread = () => {
+        target.style.opacity = "";
+        if (calm) return;
+        if (kind === "t") target.animate([{ transform: "translate(-50%,-50%) rotate(var(--r)) scale(.3)" }, { transform: "translate(-50%,-50%) rotate(var(--r)) scale(1.06)", offset: .7 }, { transform: "translate(-50%,-50%) rotate(var(--r)) scale(1)" }], { duration: 420, easing: "cubic-bezier(.2,.8,.3,1)" });
+        else target.animate([{ transform: "translate(-50%,-50%) " + rot + " scale(1.16,.84)" }, { transform: "translate(-50%,-50%) " + rot + " scale(.95,1.05)", offset: .5 }, { transform: "translate(-50%,-50%) " + rot + " scale(1)" }], { duration: 300, easing: "ease-out" });
+        bump();
+      };
+      if (calm) return;
+      target.style.opacity = "0";
+      if (mine) requestAnimationFrame(() => {
+        const r = (kind === "t" ? el._img : el).getBoundingClientRect();
+        const land = kind === "t" ? Math.min(r.width * .45, $("stage").offsetWidth * .26) : r.width;
+        flight(img("pile-" + key.slice(2)), mine.from, r.left + r.width / 2, r.top + r.height / 2, land, 0, spread);
+      });
+      else setTimeout(spread, 60);
+    });
+    fly = null;
+    const done = st.id === "done";
+    $("final").src = img(S.gratine ? "final-tacos-gratine" : "final-tacos-closed");
+    stage.classList.toggle("folded", done && tacos());
+    stage.classList.toggle("finished", done); $("screen").classList.toggle("finished", done);
+    if (done && !wasDone && !tacos()) setTimeout(bump, 150);
+    wasDone = done;
+  }
+
+  function renderSide() {
+    const p = price();
+    $("rtitle").textContent = title();
+    const sIdx = steps().findIndex(x => x.id === "sauce");
+    const picks = S.meat.concat(topsAll(), S.step >= sIdx ? saucesAll() : S.sauce);
+    const fixed = i => tacos() && (i === "fries" || i === "fromage");
+    $("rlist").innerHTML = picks.concat(tacos() && S.gratine ? ["gratine"] : []).map(i => '<li><button type="button" data-rm="' + esc(i) + '"' +
+      (fixed(i) ? " disabled" : ' aria-label="Usuń: ' + esc(NAME[i] || "Gratiné") + '"') + ">" + esc(NAME[i] || "Gratiné") + "</button></li>").join("");
+    $("rtotal").textContent = p ? zl(p) : "";
+    $("btotal").textContent = p ? zl(p) : "";
+    if (p && lastP && p !== lastP && !calm) ["rtotal", "btotal"].forEach(k => $(k).animate([{ transform: "scale(1)" }, { transform: "scale(1.2)" }, { transform: "scale(1)" }], { duration: 380, easing: "cubic-bezier(.2,.9,.3,1.3)" }));
+    lastP = p;
+    const list = steps();
+    $("steps").innerHTML = list.map((x, i) => '<li><button type="button" data-step="' + i + '" class="' + (i === S.step ? "now" : i < S.step || i <= S.reached ? "done" : "") + '"' +
+      (i > S.reached ? " disabled" : "") + (i === S.step ? ' aria-current="step"' : "") + "><i>" + (i < S.step ? "✓" : i + 1) + "</i>" + esc(x.tab) + "</button></li>").join("");
+    const nowB = $("steps").querySelector(".now"), ol = $("steps");
+    if (nowB && ol.scrollWidth > ol.clientWidth) ol.scrollLeft = nowB.offsetLeft - ol.offsetLeft - (ol.clientWidth - nowB.offsetWidth) / 2;
+    const st = cur();
+    $("title").textContent = st.t;
+    $("kicker").textContent = st.id === "done" ? "Twoje zamówienie" : "Krok " + (S.step + 1) + " z " + (list.length - 1);
+    const cnt = st.id === "top" ? S.top.length + "/" + CFG.topMax : st.id === "sauce" ? S.sauce.length + "/" + sauceMax() : "";
+    $("count").textContent = cnt; $("count").hidden = !cnt;
+    const sub = $("sub"); sub.textContent = st.s; sub.classList.remove("warn");
+    const noun = !S.base ? "planszę" : tacos() ? "tortillę" : "miskę";
+    $("how").textContent = !DRAG.includes(st.id) ? "" : fine ? "Przeciągnij na " + noun + " albo kliknij." : "Przytrzymaj i przeciągnij na " + noun + " albo stuknij. Przesuń planszę w bok, by zmienić krok.";
+    $("back").disabled = S.step === 0;
+    $("next").hidden = st.id === "done";
+    $("next").disabled = !ready(st.id);
+    $("next").textContent = list[S.step + 1] && list[S.step + 1].id === "done" ? "Gotowe" : "Dalej";
+  }
+
+  function render() {
+    renderOpts(); renderStage(); renderSide();
+    try { sessionStorage.setItem("bt-build", JSON.stringify(S)); } catch (e) {}
+  }
+  function warn(msg) { const s = $("sub"); s.textContent = msg; s.classList.add("warn"); }
+  function go(i) {
+    const n = steps().length, old = S.step; S.step = Math.max(0, Math.min(n - 1, i)); S.reached = Math.max(S.reached, S.step); render();
+    $("opts").scrollTop = 0;
+    const dir = Math.sign(S.step - old);
+    if (dir && !calm) {
+      $("opts").querySelectorAll(".opt, .summary").forEach((c, k) => c.animate([{ opacity: 0, transform: "translateX(" + dir * 36 + "px)" }, { opacity: 1, transform: "none" }],
+        { duration: 340, delay: Math.min(k, 10) * 30, easing: "cubic-bezier(.2,.8,.3,1)", fill: "backwards" }));
+      $("title").animate([{ opacity: 0, transform: "translateX(" + dir * 24 + "px)" }, { opacity: 1, transform: "none" }], { duration: 300, easing: "ease-out" });
+    }
+    if (getComputedStyle($("screen")).position === "sticky") $("title").closest(".head").scrollIntoView({ block: "start" });
+  }
+  function toggle(arr, id, max) {
+    const k = arr.indexOf(id);
+    if (k >= 0) { arr.splice(k, 1); return true; }
+    if (max === 1) { arr.length = 0; arr.push(id); return true; }
+    if (arr.length >= max) return false;
+    arr.push(id); return true;
+  }
+  function text() {
+    return "Bon Tacos – " + title() + "\n" + lines().map(([k, v]) => k + ": " + v).join("\n") + "\nRazem: " + zl(price());
+  }
+
+  $("opts").addEventListener("click", e => {
+    const act = e.target.closest("[data-act]");
+    if (act) {
+      if (act.dataset.act === "show") {
+        $("ttitle").textContent = title();
+        $("tlist").innerHTML = lines().map(([k, v]) => "<li><span>" + esc(k) + "</span>" + esc(v) + "</li>").join("");
+        $("ttotal").textContent = zl(price());
+        try { $("ticket").showModal(); } catch (err) { $("ticket").setAttribute("open", ""); }
+      }
+      if (act.dataset.act === "copy") {
+        const done = ok => { $("copied").textContent = ok ? "Skopiowano." : "Nie udało się skopiować. Pokaż ekran przy kasie."; };
+        try { navigator.clipboard.writeText(text()).then(() => done(true), () => done(false)); } catch (err) { done(false); }
+      }
+      if (act.dataset.act === "again") { S = { base: null, meat: [], top: [], sauce: [], gratine: false, step: 0, reached: 0 }; render(); }
+      return;
+    }
+    if (eatClick) return;
+    const b = e.target.closest(".opt"); if (!b || b.classList.contains("locked")) return;
+    pick(b.dataset.id, b.querySelector("img").getBoundingClientRect(), false);
+  });
+
+  // One way to choose, used by a tap and by a drop. onlyAdd: a drop never takes something off.
+  function pick(id, from, onlyAdd) {
+    const st = cur().id;
+    if (st === "base") {
+      if (S.base !== id) { S.base = id; S.top = S.top.filter(t => t !== "fries"); S.sauce = []; S.gratine = false; S.reached = 0; popBase = true; }
+      render(); return true;
+    }
+    if (st === "gratine") { S.gratine = id === "gratine"; render(); return true; }
+    const arr = st === "meat" ? S.meat : st === "top" ? S.top : st === "sauce" ? S.sauce : null;
+    if (!arr || (onlyAdd && arr.includes(id))) return false;
+    const max = st === "meat" ? CFG.meatMax : st === "top" ? CFG.topMax : sauceMax();
+    if (!toggle(arr, id, max)) {
+      warn(st === "top" ? "Maksymalnie " + CFG.topMax + " dodatki. Odznacz któryś." : "Maksymalnie " + sauceMax() + " sosy do wyboru. Odznacz któryś.");
+      shake($("count")); return false;
+    }
+    if (arr.includes(id) && from) fly = { key: (st === "sauce" ? "s-" : st === "meat" ? "m-" : "t-") + id, from };
+    render(); return true;
+  }
+  function shake(el) { if (el && !calm) el.animate([{ transform: "translateX(0)" }, { transform: "translateX(-6px)" }, { transform: "translateX(6px)" }, { transform: "translateX(-4px)" }, { transform: "translateX(0)" }], { duration: 320 }); }
+
+  // ---- drag and drop: with a mouse just drag; on a phone hold for a moment, then drag ----
+  let drag = null, eatClick = false;
+  const screen = $("screen");
+  function dragSrc(d) { return d.st === "meat" || d.st === "top" ? img("pile-" + d.id) : d.st === "sauce" ? img("pot-" + d.id) : d.card.querySelector("img").src; }
+  function overBoard(d) { const r = screen.getBoundingClientRect(), y = d.y - d.lift; return d.x >= r.left && d.x <= r.right && y >= r.top && y <= r.bottom; }
+  function place(d, s) { d.g.style.transform = "translate(" + d.gx + "px," + d.gy + "px) translate(-50%,-50%) rotate(" + d.tilt + "deg) scale(" + s + ")"; }
+  function lift() {
+    const d = drag, r = d.card.querySelector("img").getBoundingClientRect();
+    const g = document.createElement("img"); g.src = dragSrc(d); g.alt = ""; g.className = "ghost-drag";
+    d.w = Math.min(r.width * (d.st === "sauce" ? .8 : 1.1), 170); g.style.width = d.w + "px"; document.body.appendChild(g);
+    Object.assign(d, { on: true, g, gx: r.left + r.width / 2, gy: r.top + r.height / 2, lift: d.touch ? 60 : 0, tilt: 0, s: 1 });
+    d.card.classList.add("lifted"); document.body.classList.add("dragging"); screen.classList.add("drop-ready");
+    if (navigator.vibrate) navigator.vibrate(12);
+    place(d, 1.08); d.raf = requestAnimationFrame(follow);
+  }
+  function follow() {
+    const d = drag; if (!d || !d.on) return;
+    const nx = d.gx + (d.x - d.gx) * .38, ny = d.gy + (d.y - d.lift - d.gy) * .38;
+    d.tilt += (Math.max(-22, Math.min(22, (nx - d.gx) * 1.4)) - d.tilt) * .2;
+    d.gx = nx; d.gy = ny;
+    const hot = overBoard(d);
+    if (hot !== d.hot) { d.hot = hot; screen.classList.toggle("drop-hot", hot); if (hot && navigator.vibrate) navigator.vibrate(6); }
+    d.s += ((hot ? 1.25 : 1.08) - d.s) * .2; place(d, d.s);
+    d.raf = requestAnimationFrame(follow);
+  }
+  function endDrag() {
+    const d = drag; if (!d) return;
+    clearTimeout(d.timer); cancelAnimationFrame(d.raf);
+    d.card.classList.remove("lifted"); document.body.classList.remove("dragging"); screen.classList.remove("drop-ready", "drop-hot");
+    drag = null; return d;
+  }
+  function sendBack(d) {
+    const c = $("opts").querySelector('.opt[data-id="' + d.id + '"] img'), r = c && c.getBoundingClientRect();
+    if (!r || calm) { d.g.remove(); return; }
+    d.g.animate([{ transform: d.g.style.transform, opacity: 1 }, { transform: "translate(" + (r.left + r.width / 2) + "px," + (r.top + r.height / 2) + "px) translate(-50%,-50%) scale(.8)", opacity: .3 }],
+      { duration: 340, easing: "cubic-bezier(.3,.7,.3,1)" }).onfinish = () => d.g.remove();
+  }
+  $("opts").addEventListener("pointerdown", e => {
+    const card = e.target.closest(".opt");
+    if (drag || !card || card.classList.contains("locked") || e.button > 0 || !DRAG.includes(cur().id)) return;
+    drag = { card, id: card.dataset.id, st: cur().id, pid: e.pointerId, x0: e.clientX, y0: e.clientY, x: e.clientX, y: e.clientY, touch: e.pointerType !== "mouse", on: false };
+    if (drag.touch) drag.timer = setTimeout(() => { if (drag && !drag.on) lift(); }, 280);
+  });
+  document.addEventListener("pointermove", e => {
+    const d = drag; if (!d || e.pointerId !== d.pid) return;
+    d.x = e.clientX; d.y = e.clientY;
+    if (d.on) return;
+    const m = Math.hypot(d.x - d.x0, d.y - d.y0);
+    if (!d.touch && m > 6) lift();
+    else if (d.touch && m > 10) endDrag();   // the finger is scrolling the page, not dragging
+  });
+  document.addEventListener("pointerup", e => {
+    const d = drag; if (!d || e.pointerId !== d.pid) return;
+    if (!d.on) { endDrag(); return; }
+    eatClick = true; setTimeout(() => { eatClick = false; }, 60);
+    const hot = overBoard(d); endDrag();
+    if (hot && pick(d.id, d.g.getBoundingClientRect(), true)) { d.g.remove(); if (navigator.vibrate) navigator.vibrate(18); }
+    else sendBack(d);
+  });
+  document.addEventListener("pointercancel", e => { const d = drag; if (d && e.pointerId === d.pid) { endDrag(); if (d.on) sendBack(d); } });
+  document.addEventListener("touchmove", e => { if (drag && drag.on) e.preventDefault(); }, { passive: false });
+  $("opts").addEventListener("contextmenu", e => { if (drag) e.preventDefault(); });
+  $("opts").addEventListener("dragstart", e => e.preventDefault());
+
+  // ---- swipe the board to change step; on a laptop the board leans toward the mouse ----
+  let sw = null;
+  const tilt = $("tilt");
+  function setTilt(t) { tilt.style.transform = t || ""; }
+  screen.addEventListener("pointerdown", e => { if (drag || e.target.closest(".chips")) return; sw = { x: e.clientX, y: e.clientY, t: Date.now(), id: e.pointerId }; });
+  screen.addEventListener("pointermove", e => {
+    if (drag) return;
+    if (sw && e.pointerId === sw.id) {
+      const dx = e.clientX - sw.x, dy = e.clientY - sw.y;
+      if (Math.abs(dx) > 8 && Math.abs(dx) > Math.abs(dy) && !calm) { tilt.classList.add("live"); setTilt("translateX(" + dx * .35 + "px) rotate(" + dx * .03 + "deg)"); }
+      return;
+    }
+    if (!fine || calm) return;
+    const r = screen.getBoundingClientRect(), nx = (e.clientX - r.left) / r.width - .5, ny = (e.clientY - r.top) / r.height - .5;
+    setTilt("perspective(1400px) rotateY(" + nx * 7 + "deg) rotateX(" + -ny * 7 + "deg)");
+  });
+  screen.addEventListener("pointerleave", () => { if (!sw) setTilt(""); });
+  function endSwipe(e) {
+    if (!sw || e.pointerId !== sw.id) return;
+    const dx = e.clientX - sw.x, dy = e.clientY - sw.y, dt = Date.now() - sw.t; sw = null;
+    tilt.classList.remove("live"); setTilt("");
+    if (e.type === "pointercancel" || Math.abs(dx) < 50 || Math.abs(dx) < Math.abs(dy) * 1.4 || dt > 800) return;
+    step(dx < 0 ? 1 : -1);
+  }
+  screen.addEventListener("pointerup", endSwipe);
+  screen.addEventListener("pointercancel", endSwipe);
+  function step(dir) {
+    const st = cur();
+    if (dir > 0) {
+      if (st.id === "done") return;
+      if (!ready(st.id)) { warn(st.id === "base" ? "Najpierw wybierz bazę." : st.id === "meat" ? "Najpierw wybierz mięso." : "Wybierz przynajmniej jeden sos."); shake($("next")); shake(tilt); return; }
+      go(S.step + 1);
+    } else if (S.step > 0) go(S.step - 1);
+  }
+  document.addEventListener("keydown", e => {
+    if (e.target.closest("input, textarea, dialog") || e.altKey || e.ctrlKey || e.metaKey) return;
+    if (e.key === "ArrowRight") step(1);
+    if (e.key === "ArrowLeft") step(-1);
+  });
+  $("rlist").addEventListener("click", e => {
+    const b = e.target.closest("[data-rm]"); if (!b || b.disabled) return;
+    const id = b.dataset.rm;
+    if (id === "gratine") S.gratine = false;
+    [S.meat, S.top, S.sauce].forEach(a => { const k = a.indexOf(id); if (k >= 0) a.splice(k, 1); });
+    render();
+  });
+  $("next").addEventListener("click", () => step(1));
+  $("back").addEventListener("click", () => go(S.step - 1));
+  $("steps").addEventListener("click", e => { const b = e.target.closest("[data-step]"); if (b && !b.disabled) go(+b.dataset.step); });
+  $("tclose").addEventListener("click", () => $("ticket").close());
+
+  // Deep links from the menu or Instagram: #tacos or #ricebox open the builder with that base chosen.
+  function fromHash() {
+    const h = (location.hash || "").slice(1).toLowerCase();
+    const id = h === "tacos" ? "tacos" : h === "ricebox" || h === "rice" ? "rice" : null;
+    if (id && S.base !== id) { S = { base: id, meat: [], top: [], sauce: [], gratine: false, step: 1, reached: 1 }; }
+  }
+  fromHash();
+  window.addEventListener("hashchange", () => { fromHash(); render(); });
+  render();
+}
+</script>
+</body>
+</html>
