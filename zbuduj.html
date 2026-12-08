@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Zbuduj swój tacos – Bon Tacos</title>
-<meta name="claude:search" content="Kreator tacosa i rice boxa w stylu kiosku: składniki przeciąga się ze stalowych pojemników na duży czerwony ekran z tortillą albo miską (albo stuka), a planszę przesuwa się w bok, żeby zmienić krok. Mięso ląduje na środku, dodatki wypełniają kliny, sos rozlewa się zygzakiem, na ekranie nazwa, cena i wybrane składniki. Drag-and-drop build-your-own ordering screen like a poke bowl kiosk.">
+<meta name="claude:search" content="Kreator tacosa i rice boxa w stylu kiosku: składniki przeciąga się ze stalowych pojemników na duży czerwony ekran z tortillą albo miską (albo stuka), a planszę przesuwa się w bok, żeby zmienić krok. Mięso ląduje na środku, dodatki wypełniają kliny, sos rozlewa się zygzakiem, na ekranie nazwa, cena i wybrane składniki. Drag-and-drop build-your-own ordering screen like a poke bowl kiosk, in Polish, English and Turkish with a language picker on the first visit.">
 <meta name="description" content="Zbuduj własnego tacosa albo rice box w Bon Tacos – plac Dominikański 3, Wrocław.">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <meta name="theme-color" content="#ffffff">
@@ -22,7 +22,9 @@
   --red: #ed1b2e; --wine: #9e1620; --yellow: #fec231; --green: #1f9d55;
   --display: "Climate Crisis", "Arial Black", Impact, sans-serif; --body: "Poppins", system-ui, -apple-system, "Segoe UI", sans-serif;
   --gl: max(16px, env(safe-area-inset-left, 0px)); --gr: max(16px, env(safe-area-inset-right, 0px)); --band: clamp(250px, 44svh, 460px);
-  color-scheme: light; }
+  --inc: "W zestawie"; color-scheme: light; }
+:root[lang="en"] { --inc: "Included"; }
+:root[lang="tr"] { --inc: "Dahil"; }
 * { box-sizing: border-box; min-width: 0; }
 html, body { margin: 0; background: var(--bg); color: var(--ink); }
 body { font: 15px/1.45 var(--body); -webkit-font-smoothing: antialiased; -webkit-tap-highlight-color: transparent; overflow-x: clip; }
@@ -123,7 +125,7 @@ body.dragging, body.dragging * { cursor: grabbing !important; -webkit-user-selec
   background: var(--red) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6 12.5l4 4 8-9' fill='none' stroke='%23fff' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / 15px no-repeat; }
 .opt.locked { cursor: default; border-color: var(--line); box-shadow: none; }
 .opt.locked:hover { box-shadow: none; }
-.opt.locked::after { content: "W zestawie"; width: auto; height: auto; padding: 3px 9px; border-radius: 999px; background: var(--ink); color: #fff; font-size: 11px; font-weight: 600; box-shadow: none; }
+.opt.locked::after { content: var(--inc); width: auto; height: auto; padding: 3px 9px; border-radius: 999px; background: var(--ink); color: #fff; font-size: 11px; font-weight: 600; box-shadow: none; }
 .opt.big { padding: 6px 6px 12px; }
 .opt.big .nm { font-size: 16px; font-weight: 700; }
 .opt.big .pr { font-size: 14px; }
@@ -161,6 +163,30 @@ dialog h2 { margin: 0 0 4px; font-family: var(--display); font-weight: 400; font
 dialog ul { list-style: none; padding: 0; margin: 16px 0; display: grid; gap: 10px; font-size: 19px; font-weight: 600; }
 dialog ul span { display: block; font-size: 13px; color: var(--muted); font-weight: 500; }
 dialog .btn { width: 100%; margin-top: 16px; }
+dialog ul em { display: block; margin-top: 2px; font-style: normal; font-size: 13px; font-weight: 500; color: var(--muted); }
+
+/* language: a chip in the header and a soft picker on the first visit */
+.lgbtn { gap: 7px; padding: 0 12px 0 6px; background: #fff; cursor: pointer; }
+.flag { display: block; width: 26px; height: 26px; flex: none; border-radius: 50%; overflow: hidden; box-shadow: 0 0 0 1px rgba(18, 22, 24, .14); }
+.flag svg { display: block; width: 100%; height: 100%; }
+.langpick { width: min(380px, calc(100% - 32px)); padding: 26px 20px 18px; text-align: center; box-shadow: 0 30px 70px -24px rgba(18, 22, 24, .5); }
+.langpick::backdrop { background: rgba(18, 22, 24, .3); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
+.langpick[open] { animation: soft .5s cubic-bezier(.22, 1, .36, 1); }
+.langpick[open]::backdrop { animation: fade .4s ease; }
+@keyframes soft { from { opacity: 0; transform: translateY(28px) scale(.97); } }
+@keyframes fade { from { opacity: 0; } }
+.lg-logo { width: 56px; height: 56px; margin: 0 auto 12px; border-radius: 50%; box-shadow: 0 0 0 3px var(--red); }
+.langpick h2 { font-size: clamp(20px, 6vw, 24px); }
+.langpick .fine { margin-top: 8px; }
+.lg-list { display: grid; gap: 8px; margin-top: 18px; }
+.lg { display: flex; align-items: center; gap: 14px; min-height: 58px; padding: 0 18px 0 12px; border-radius: 16px; border: 1px solid var(--line); background: #fff; cursor: pointer; font-size: 17px; font-weight: 700; text-align: left; transition: border-color .15s, background .15s, transform .1s; }
+.lg .flag { width: 34px; height: 34px; }
+.lg b { flex: 1; }
+.lg::after { content: "→"; color: var(--muted); transition: transform .15s; }
+.lg:hover { background: var(--panel); }
+.lg:hover::after { transform: translateX(3px); color: var(--ink); }
+.lg:active { transform: scale(.98); }
+.lg.sug { border-color: var(--red); box-shadow: inset 0 0 0 1px var(--red); }
 
 /* tablet and laptop: one screen, nothing scrolls but the trays */
 @media (min-width: 760px) and (min-height: 560px) {
@@ -191,15 +217,16 @@ dialog .btn { width: 100%; margin-top: 16px; }
 @media (min-width: 1200px) and (min-height: 560px) { .app { grid-template-columns: minmax(360px, 420px) minmax(0, 1fr); } }
 @media (min-width: 760px) and (max-width: 1099px) and (min-height: 560px) { .opts { grid-template-columns: repeat(2, minmax(0, 1fr)); } .brand small { display: none; } }
 @media (max-width: 380px) { .opts { gap: 8px; } .opt .nm { font-size: 12px; } }
-@media (prefers-reduced-motion: reduce) { .base, .layers, .final, .stamp, .pile, .wedge, .tilt, .ring { transition: none; } .ring::before { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .base, .layers, .final, .stamp, .pile, .wedge, .tilt, .ring { transition: none; } .ring::before { animation: none; } .langpick[open], .langpick[open]::backdrop { animation: none; } }
 </style>
 </head>
 <body>
 <header class="top">
-  <a class="logo" href="index.html" aria-label="Wróć do menu"><img src="favicon.svg" alt="" width="38" height="38"></a>
-  <div class="brand"><b>Zbuduj swój</b><small>Tacos albo rice box, krok po kroku</small></div>
-  <ol class="steps" id="steps" aria-label="Kroki"></ol>
-  <a class="chip" href="index.html">Menu</a>
+  <a class="logo" href="index.html" aria-label="Wróć do menu" data-t-label="backMenu"><img src="favicon.svg" alt="" width="38" height="38"></a>
+  <div class="brand"><b data-t="brand">Zbuduj swój</b><small data-t="brandSub">Tacos albo rice box, krok po kroku</small></div>
+  <ol class="steps" id="steps" aria-label="Kroki" data-t-label="stepsLbl"></ol>
+  <button class="chip lgbtn" id="langbtn" type="button" aria-haspopup="dialog"></button>
+  <a class="chip" href="index.html" data-t="menu">Menu</a>
 </header>
 <main class="app">
   <div class="screen" id="screen">
@@ -208,11 +235,11 @@ dialog .btn { width: 100%; margin-top: 16px; }
       <div class="layers" id="layers"></div>
       <img class="final" id="final" src="img/zbuduj/final-tacos-closed.webp" alt="">
       <span class="hint" id="hint">Wybierz bazę</span>
-      <span class="stamp">Gotowe!</span>
+      <span class="stamp" data-t="stamp">Gotowe!</span>
       <div class="ring"><span id="ringtxt">Upuść tutaj</span></div>
     </div></div>
     <div class="info">
-      <div><span class="who">Twoje zamówienie</span><b id="rtitle">Twój zestaw</b></div>
+      <div><span class="who" data-t="who">Twoje zamówienie</span><b id="rtitle" lang="fr">Twój zestaw</b></div>
       <b class="rtotal" id="rtotal"></b>
     </div>
     <ul class="chips" id="rlist"></ul>
@@ -221,52 +248,136 @@ dialog .btn { width: 100%; margin-top: 16px; }
     <div class="head"><span class="kicker" id="kicker"></span><h1 id="title">Tacos czy rice box?</h1><span class="count" id="count" hidden></span><p class="sub" id="sub"></p><p class="how" id="how"></p></div>
     <div class="opts" id="opts"></div>
     <div class="bar">
-      <button class="btn ghost" id="back" type="button">Wstecz</button>
+      <button class="btn ghost" id="back" type="button" data-t="back">Wstecz</button>
       <span class="btotal" id="btotal"></span>
       <button class="btn go" id="next" type="button">Dalej</button>
     </div>
   </section>
 </main>
 <dialog id="ticket" aria-labelledby="ttitle">
-  <h2 id="ttitle">Tacos</h2>
-  <p class="fine">Pokaż ten ekran przy kasie.</p>
+  <h2 id="ttitle" lang="fr">Tacos</h2>
+  <p class="fine" data-t="showFine">Pokaż ten ekran przy kasie.</p>
   <ul id="tlist"></ul>
-  <div class="total"><span>Razem</span><b id="ttotal"></b></div>
-  <button class="btn go" id="tclose" type="button">Zamknij</button>
+  <div class="total"><span data-t="total">Razem</span><b id="ttotal"></b></div>
+  <button class="btn go" id="tclose" type="button" data-t="close">Zamknij</button>
+</dialog>
+<dialog class="langpick" id="langpick" aria-labelledby="lgtitle">
+  <img class="lg-logo" src="favicon.svg" alt="" width="56" height="56">
+  <h2 id="lgtitle">Cześć · Hello · Merhaba</h2>
+  <p class="fine">Wybierz język · Choose your language · Dilini seç</p>
+  <div class="lg-list" id="lglist"></div>
 </dialog>
 
 <script>
 {
   // Limits and prices: change here if the restaurant's rules differ.
   const CFG = { meatMax: 1, topMax: 4, sauceMaxTacos: 2, sauceMaxRice: 2, base: 25, gratine: 4.5 };
+  // ---- languages: Polish (default), English, Turkish. Names below are [pl, en, tr]. ----
+  const LANGS = { pl: "Polski", en: "English", tr: "Türkçe" }, LK = Object.keys(LANGS);
+  let L = "pl";
+  const loc = (a, lg) => Array.isArray(a) ? a[LK.indexOf(lg || L)] : a;
   const BASES = [
-    { id: "tacos", n: "Tacos", d: "Tortilla z grilla, frytki i sos fromage w środku", img: "final-tacos-closed", stage: "base-tortilla-open" },
-    { id: "rice", n: "Rice box", d: "Maślany ryż w misce, wszystko na wierzchu", img: "base-bowl-rice", stage: "base-bowl-rice" }
+    { id: "tacos", n: "Tacos", d: ["Tortilla z grilla, frytki i sos fromage w środku", "Grilled tortilla with fries and fromage sauce inside", "Izgara tortilla, içinde patates kızartması ve fromage sos"], img: "final-tacos-closed", stage: "base-tortilla-open" },
+    { id: "rice", n: "Rice box", d: ["Maślany ryż w misce, wszystko na wierzchu", "Buttery rice in a bowl, everything on top", "Kasede tereyağlı pilav, her şey üstünde"], img: "base-bowl-rice", stage: "base-bowl-rice" }
   ];
   const MEATS = [
-    ["crispy-chicken-strips", "Chrupiące paski kurczaka"], ["chicken-cream-sauce", "Kurczak w sosie śmietanowym"],
-    ["curry-chicken", "Kurczak curry"], ["ground-beef", "Mielona wołowina"], ["spicy-breaded-chicken", "Ostry kurczak w panierce"],
-    ["cordon-bleu", "Cordon bleu"], ["chicken-tenders", "Tenders z kurczaka"], ["falafel", "Falafel", true]
-  ].map(([id, n, veg]) => ({ id, n, veg }));
+    ["crispy-chicken-strips", "Chrupiące paski kurczaka", "Crispy chicken strips", "Çıtır tavuk şeritleri"],
+    ["chicken-cream-sauce", "Kurczak w sosie śmietanowym", "Chicken in cream sauce", "Kremalı soslu tavuk"],
+    ["curry-chicken", "Kurczak curry", "Curry chicken", "Körili tavuk"], ["ground-beef", "Mielona wołowina", "Ground beef", "Dana kıyma"],
+    ["spicy-breaded-chicken", "Ostry kurczak w panierce", "Spicy breaded chicken", "Acılı pane tavuk"],
+    ["cordon-bleu", "Cordon bleu", "Cordon bleu", "Cordon bleu"], ["chicken-tenders", "Tenders z kurczaka", "Chicken tenders", "Tavuk tenders"],
+    ["falafel", "Falafel", "Falafel", "Falafel", true]
+  ].map(([id, a, b, c, veg]) => ({ id, n: [a, b, c], veg }));
   const TOPS = [
-    ["fries", "Frytki"], ["lettuce", "Sałata"], ["tomato", "Pomidor"], ["cheddar", "Cheddar"], ["mozzarella", "Mozzarella"],
-    ["pickles", "Ogórki konserwowe"], ["fried-onions", "Prażona cebulka"], ["roasted-pepper", "Pieczona papryka"],
-    ["jalapeno", "Jalapeño"], ["parsley", "Natka pietruszki"]
-  ].map(([id, n]) => ({ id, n }));
+    ["fries", "Frytki", "Fries", "Patates kızartması"], ["lettuce", "Sałata", "Lettuce", "Marul"], ["tomato", "Pomidor", "Tomato", "Domates"],
+    ["cheddar", "Cheddar", "Cheddar", "Cheddar"], ["mozzarella", "Mozzarella", "Mozzarella", "Mozzarella"],
+    ["pickles", "Ogórki konserwowe", "Pickles", "Turşu"], ["fried-onions", "Prażona cebulka", "Crispy onions", "Çıtır soğan"],
+    ["roasted-pepper", "Pieczona papryka", "Roasted pepper", "Közlenmiş biber"], ["jalapeno", "Jalapeño", "Jalapeño", "Jalapeño"],
+    ["parsley", "Natka pietruszki", "Parsley", "Maydanoz"]
+  ].map(([id, a, b, c]) => ({ id, n: [a, b, c] }));
   // drizzle photo + CSS filter that turns it into this sauce's colour
   const SAUCES = [
-    ["fromage", "Sos fromage", "white", ""], ["bbq", "BBQ", "brown", ""], ["andalouse", "Andalouse", "orange", ""],
-    ["1000-island", "1000 Wysp", "orange", "saturate(.55) brightness(1.18)"], ["sweet-curry", "Słodki curry", "yellow", "saturate(.9) brightness(.95)"],
-    ["honey-mustard", "Miodowo-musztardowy", "yellow", "brightness(1.05) saturate(1.2)"], ["algerienne", "Algierski", "orange", "hue-rotate(-8deg) saturate(1.2)"],
+    ["fromage", ["Sos fromage", "Fromage sauce", "Fromage sos"], "white", ""], ["bbq", "BBQ", "brown", ""], ["andalouse", "Andalouse", "orange", ""],
+    ["1000-island", ["1000 Wysp", "Thousand Island", "Bin Ada"], "orange", "saturate(.55) brightness(1.18)"],
+    ["sweet-curry", ["Słodki curry", "Sweet curry", "Tatlı köri"], "yellow", "saturate(.9) brightness(.95)"],
+    ["honey-mustard", ["Miodowo-musztardowy", "Honey mustard", "Ballı hardal"], "yellow", "brightness(1.05) saturate(1.2)"],
+    ["algerienne", ["Algierski", "Algerian", "Cezayir"], "orange", "hue-rotate(-8deg) saturate(1.2)"],
     ["samurai", "Samurai", "orange", "hue-rotate(-14deg) brightness(.85) saturate(1.3)"],
-    ["avocado-mayo", "Majonez-awokado", "white", "sepia(1) hue-rotate(40deg) saturate(1.5) brightness(1.08)"],
-    ["sweet-chili", "Słodkie chili", "orange", "hue-rotate(-25deg) saturate(1.6)"], ["sweet-sour", "Słodko-kwaśny", "orange", "hue-rotate(-12deg) saturate(1.4)"]
+    ["avocado-mayo", ["Majonez-awokado", "Avocado mayo", "Avokadolu mayonez"], "white", "sepia(1) hue-rotate(40deg) saturate(1.5) brightness(1.08)"],
+    ["sweet-chili", ["Słodkie chili", "Sweet chili", "Tatlı chili"], "orange", "hue-rotate(-25deg) saturate(1.6)"],
+    ["sweet-sour", ["Słodko-kwaśny", "Sweet & sour", "Tatlı ekşi"], "orange", "hue-rotate(-12deg) saturate(1.4)"]
   ].map(([id, n, dz, f]) => ({ id, n, dz, f }));
-  const NAME = {}; [...MEATS, ...TOPS, ...SAUCES].forEach(x => { NAME[x.id] = x.n; });
-
+  const NAME = { gratine: "Gratiné" }; [...MEATS, ...TOPS, ...SAUCES].forEach(x => { NAME[x.id] = x.n; });
+  const nm = (id, lg) => loc(NAME[id], lg);
+  const TX = {
+    pl: { doc: "Zbuduj swój tacos – Bon Tacos", brand: "Zbuduj swój", brandSub: "Tacos albo rice box, krok po kroku", stepsLbl: "Kroki", backMenu: "Wróć do menu", menu: "Menu", langLbl: "Język",
+      stamp: "Gotowe!", who: "Twoje zamówienie", back: "Wstecz", next: "Dalej", finish: "Gotowe", showFine: "Pokaż ten ekran przy kasie.", total: "Razem", close: "Zamknij", yourSet: "Twój zestaw", veg: "wege",
+      tab: { base: "Baza", meat: "Mięso", top: "Dodatki", sauce: "Sos", gratine: "Gratiné", done: "Gotowe" },
+      head: { base: "Tacos czy rice box?", meat: "Wybierz mięso", top: "Dodatki", sauce: "Sos", gratine: "Klasyczny czy gratiné?", done: "Gotowe!" },
+      sub: { base: () => "Wybierz, co budujesz.", meat: () => "Jedno do wyboru.",
+        top: (tc, n) => tc ? "Frytki są w każdym tacosie. Dobierz do " + n + "." : "Dobierz do " + n + ".",
+        sauce: (tc, n) => tc ? "Sos fromage jest w środku. Dobierz do " + n + "." : "Wybierz 1 lub " + n + ".",
+        gratine: (tc, n, p) => "Gratiné to zapiekany ser na wierzchu, +" + p + ".", done: () => "Pokaż zamówienie przy kasie albo skopiuj je." },
+      hint: { base: "Przeciągnij bazę tutaj", meat: "Przeciągnij mięso tutaj", top: "Przeciągnij dodatki tutaj", sauce: "Przeciągnij sos tutaj" },
+      ring: { start: "Upuść, żeby zacząć", pour: "Polej tutaj", drop: "Upuść tutaj" },
+      how: (mouse, w) => { const x = ["planszę", "tortillę", "miskę"][w]; return mouse ? "Przeciągnij na " + x + " albo kliknij." : "Przytrzymaj i przeciągnij na " + x + " albo stuknij. Przesuń planszę w bok, by zmienić krok."; },
+      stepOf: (a, b) => "Krok " + a + " z " + b,
+      line: { meat: "Mięso", top: "Dodatki", sauce: "Sosy", ver: "Wersja", classic: "Klasyczna" },
+      opt: { classic: ["Klasyczny", "Złota tortilla z grilla"], gratine: ["Gratiné", "Zapiekany ser na wierzchu"] },
+      act: { show: "Pokaż przy kasie", copy: "Kopiuj zamówienie", again: "Zbuduj od nowa" },
+      copied: "Skopiowano.", copyFail: "Nie udało się skopiować. Pokaż ekran przy kasie.", remove: "Usuń: ",
+      maxTop: n => "Maksymalnie " + n + " dodatki. Odznacz któryś.", maxSauce: n => "Maksymalnie " + n + " sosy do wyboru. Odznacz któryś.",
+      need: { base: "Najpierw wybierz bazę.", meat: "Najpierw wybierz mięso.", sauce: "Wybierz przynajmniej jeden sos." } },
+    en: { doc: "Build your own tacos – Bon Tacos", brand: "Build your own", brandSub: "Tacos or rice box, step by step", stepsLbl: "Steps", backMenu: "Back to the menu", menu: "Menu", langLbl: "Language",
+      stamp: "Done!", who: "Your order", back: "Back", next: "Next", finish: "Done", showFine: "Show this screen at the till.", total: "Total", close: "Close", yourSet: "Your meal", veg: "veggie",
+      tab: { base: "Base", meat: "Meat", top: "Toppings", sauce: "Sauce", gratine: "Gratiné", done: "Done" },
+      head: { base: "Tacos or rice box?", meat: "Choose your meat", top: "Toppings", sauce: "Sauce", gratine: "Classic or gratiné?", done: "Done!" },
+      sub: { base: () => "Choose what you're building.", meat: () => "Pick one.",
+        top: (tc, n) => tc ? "Every tacos comes with fries. Add up to " + n + "." : "Add up to " + n + ".",
+        sauce: (tc, n) => tc ? "Fromage sauce is already inside. Add up to " + n + "." : "Choose 1 or " + n + ".",
+        gratine: (tc, n, p) => "Gratiné means baked cheese on top, +" + p + ".", done: () => "Show your order at the till or copy it." },
+      hint: { base: "Drag a base here", meat: "Drag the meat here", top: "Drag toppings here", sauce: "Drag a sauce here" },
+      ring: { start: "Drop to start", pour: "Pour here", drop: "Drop here" },
+      how: (mouse, w) => { const x = ["board", "tortilla", "bowl"][w]; return mouse ? "Drag onto the " + x + " or click." : "Hold and drag onto the " + x + ", or tap. Swipe the board to change step."; },
+      stepOf: (a, b) => "Step " + a + " of " + b,
+      line: { meat: "Meat", top: "Toppings", sauce: "Sauces", ver: "Style", classic: "Classic" },
+      opt: { classic: ["Classic", "Golden grilled tortilla"], gratine: ["Gratiné", "Baked cheese on top"] },
+      act: { show: "Show at the till", copy: "Copy order", again: "Start over" },
+      copied: "Copied.", copyFail: "Couldn't copy. Show this screen at the till.", remove: "Remove: ",
+      maxTop: n => "Up to " + n + " toppings. Remove one first.", maxSauce: n => "Up to " + n + " sauces. Remove one first.",
+      need: { base: "Choose a base first.", meat: "Choose a meat first.", sauce: "Choose at least one sauce." } },
+    tr: { doc: "Kendi tacosunu yap – Bon Tacos", brand: "Kendin yap", brandSub: "Tacos ya da rice box, adım adım", stepsLbl: "Adımlar", backMenu: "Menüye dön", menu: "Menü", langLbl: "Dil",
+      stamp: "Hazır!", who: "Siparişin", back: "Geri", next: "İleri", finish: "Bitir", showFine: "Bu ekranı kasada göster.", total: "Toplam", close: "Kapat", yourSet: "Senin menün", veg: "vejetaryen",
+      tab: { base: "Taban", meat: "Et", top: "Malzemeler", sauce: "Sos", gratine: "Gratiné", done: "Hazır" },
+      head: { base: "Tacos mu, rice box mı?", meat: "Etini seç", top: "Malzemeler", sauce: "Sos", gratine: "Klasik mi, gratiné mi?", done: "Hazır!" },
+      sub: { base: () => "Ne hazırlayacağını seç.", meat: () => "Bir tane seç.",
+        top: (tc, n) => tc ? "Her tacosta patates kızartması var. En fazla " + n + " tane ekle." : "En fazla " + n + " tane ekle.",
+        sauce: (tc, n) => tc ? "Fromage sos zaten içinde. En fazla " + n + " tane ekle." : "1 ya da " + n + " tane seç.",
+        gratine: (tc, n, p) => "Gratiné: üstü fırınlanmış peynir, +" + p + ".", done: () => "Siparişini kasada göster ya da kopyala." },
+      hint: { base: "Tabanı buraya sürükle", meat: "Eti buraya sürükle", top: "Malzemeleri buraya sürükle", sauce: "Sosu buraya sürükle" },
+      ring: { start: "Başlamak için bırak", pour: "Buraya dök", drop: "Buraya bırak" },
+      how: (mouse, w) => { const x = ["Ekrana", "Tortillaya", "Kaseye"][w]; return mouse ? x + " sürükle ya da tıkla." : "Basılı tut, " + x.toLocaleLowerCase("tr") + " sürükle ya da dokun. Adım değiştirmek için ekranı yana kaydır."; },
+      stepOf: (a, b) => "Adım " + a + " / " + b,
+      line: { meat: "Et", top: "Malzemeler", sauce: "Soslar", ver: "Çeşit", classic: "Klasik" },
+      opt: { classic: ["Klasik", "Altın renkli ızgara tortilla"], gratine: ["Gratiné", "Üstü fırınlanmış peynir"] },
+      act: { show: "Kasada göster", copy: "Siparişi kopyala", again: "Baştan başla" },
+      copied: "Kopyalandı.", copyFail: "Kopyalanamadı. Bu ekranı kasada göster.", remove: "Kaldır: ",
+      maxTop: n => "En fazla " + n + " malzeme. Önce birini kaldır.", maxSauce: n => "En fazla " + n + " sos. Önce birini kaldır.",
+      need: { base: "Önce bir taban seç.", meat: "Önce bir et seç.", sauce: "En az bir sos seç." } }
+  };
+  const T = () => TX[L];
+  // round flags, drawn inline so they look the same on every phone (Windows shows no flag emoji)
+  let flagN = 0;
+  function flag(l) {
+    const k = "f" + (++flagN);
+    if (l === "pl") return '<span class="flag"><svg viewBox="0 0 16 16"><path fill="#fff" d="M0 0h16v8H0z"/><path fill="#dc143c" d="M0 8h16v8H0z"/></svg></span>';
+    if (l === "en") return '<span class="flag"><svg viewBox="15 0 30 30"><clipPath id="' + k + '"><path d="M30,15 h30 v15 z v15 h-30 z h-30 v-15 z v-15 h30 z"/></clipPath><path fill="#012169" d="M0 0h60v30H0z"/><path stroke="#fff" stroke-width="6" d="M0,0 L60,30 M60,0 L0,30"/><path stroke="#c8102e" stroke-width="4" clip-path="url(#' + k + ')" d="M0,0 L60,30 M60,0 L0,30"/><path stroke="#fff" stroke-width="10" d="M30,0 v30 M0,15 h60"/><path stroke="#c8102e" stroke-width="6" d="M30,0 v30 M0,15 h60"/></svg></span>';
+    const pts = Array.from({ length: 10 }, (_, i) => { const a = Math.PI + i * Math.PI / 5, r = i % 2 ? 38.2 : 100; return (583 + r * Math.cos(a)).toFixed(1) + "," + (400 + r * Math.sin(a)).toFixed(1); }).join(" ");
+    return '<span class="flag"><svg viewBox="41 0 800 800"><path fill="#e30a17" d="M0 0h1200v800H0z"/><circle cx="400" cy="400" r="200" fill="#fff"/><circle cx="450" cy="400" r="160" fill="#e30a17"/><polygon fill="#fff" points="' + pts + '"/></svg></span>';
+  }
   const $ = id => document.getElementById(id);
   const img = s => "img/zbuduj/" + s + ".webp";
-  const zl = v => v.toFixed(2).replace(".", ",") + " zł";
+  const zl = v => (L === "en" ? v.toFixed(2) : v.toFixed(2).replace(".", ",")) + " zł";
   const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const hash = s => { let h = 7; for (const c of s) h = (h * 31 + c.charCodeAt(0)) % 1000003; return h; };
 
@@ -275,14 +386,8 @@ dialog .btn { width: 100%; margin-top: 16px; }
 
   const tacos = () => S.base === "tacos";
   function steps() {
-    const list = [
-      { id: "base", tab: "Baza", t: "Tacos czy rice box?", s: "Wybierz, co budujesz." },
-      { id: "meat", tab: "Mięso", t: "Wybierz mięso", s: "Jedno do wyboru." },
-      { id: "top", tab: "Dodatki", t: "Dodatki", s: tacos() ? "Frytki są w każdym tacosie. Dobierz do " + CFG.topMax + "." : "Dobierz do " + CFG.topMax + "." },
-      { id: "sauce", tab: "Sos", t: "Sos", s: tacos() ? "Sos fromage jest w środku. Dobierz do " + CFG.sauceMaxTacos + "." : "Wybierz 1 lub " + CFG.sauceMaxRice + "." },
-      { id: "gratine", tab: "Gratiné", t: "Klasyczny czy gratiné?", s: "Gratiné to zapiekany ser na wierzchu, +" + zl(CFG.gratine) + "." },
-      { id: "done", tab: "Gotowe", t: "Gotowe!", s: "Pokaż zamówienie przy kasie albo skopiuj je." }
-    ];
+    const t = T(), n = { top: CFG.topMax, sauce: tacos() ? CFG.sauceMaxTacos : CFG.sauceMaxRice };
+    const list = ["base", "meat", "top", "sauce", "gratine", "done"].map(id => ({ id, tab: t.tab[id], t: t.head[id], s: t.sub[id](tacos(), n[id], zl(CFG.gratine)) }));
     return S.base === "rice" ? list.filter(x => x.id !== "gratine") : list;
   }
   const cur = () => steps()[S.step];
@@ -290,7 +395,7 @@ dialog .btn { width: 100%; margin-top: 16px; }
   const topsAll = () => (tacos() ? ["fries"] : []).concat(S.top);
   const saucesAll = () => (tacos() ? ["fromage"] : []).concat(S.sauce);
   const sauceMax = () => tacos() ? CFG.sauceMaxTacos : CFG.sauceMaxRice;
-  const title = () => !S.base ? "Twój zestaw" : tacos() ? (S.gratine ? "Tacos gratiné" : "Tacos") : "Rice box";
+  const title = () => !S.base ? T().yourSet : tacos() ? (S.gratine ? "Tacos gratiné" : "Tacos") : "Rice box";
   function ready(id) {
     if (id === "base") return !!S.base;
     if (id === "meat") return S.meat.length >= 1;
@@ -302,15 +407,15 @@ dialog .btn { width: 100%; margin-top: 16px; }
     const pic = kind === "pot" ? "pot-" + o.id : kind === "tile" ? "tile-" + o.id : o.img;
     return '<button type="button" class="opt ' + (kind === "pot" ? "pot " : "") + (kind === "big" ? "big " : "") + (extra || "") + '" data-id="' + esc(o.id) + '" aria-pressed="' + on + '">' +
       '<img src="' + img(pic) + '" alt="" loading="lazy" decoding="async" draggable="false">' +
-      '<span class="nm">' + esc(o.n) + (o.veg ? '<span class="veg">wege</span>' : "") + "</span>" +
-      (o.d ? '<span class="ds">' + esc(o.d) + "</span>" : "") + (o.p ? '<span class="pr">' + esc(o.p) + "</span>" : "") + "</button>";
+      '<span class="nm">' + esc(loc(o.n)) + (o.veg ? '<span class="veg">' + T().veg + '</span>' : "") + "</span>" +
+      (o.d ? '<span class="ds">' + esc(loc(o.d)) + "</span>" : "") + (o.p ? '<span class="pr">' + esc(o.p) + "</span>" : "") + "</button>";
   }
-  function lines() {
-    const out = [];
-    if (S.meat.length) out.push(["Mięso", S.meat.map(i => NAME[i]).join(", ")]);
-    if (topsAll().length) out.push(["Dodatki", topsAll().map(i => NAME[i]).join(", ")]);
-    if (saucesAll().length && S.step >= steps().findIndex(x => x.id === "sauce")) out.push(["Sosy", saucesAll().map(i => NAME[i]).join(", ")]);
-    if (tacos() && S.step >= steps().findIndex(x => x.id === "gratine")) out.push(["Wersja", S.gratine ? "Gratiné" : "Klasyczna"]);
+  function lines(lg) {
+    const out = [], w = TX[lg || L].line, names = ids => ids.map(i => nm(i, lg)).join(", ");
+    if (S.meat.length) out.push([w.meat, names(S.meat)]);
+    if (topsAll().length) out.push([w.top, names(topsAll())]);
+    if (saucesAll().length && S.step >= steps().findIndex(x => x.id === "sauce")) out.push([w.sauce, names(saucesAll())]);
+    if (tacos() && S.step >= steps().findIndex(x => x.id === "gratine")) out.push([w.ver, S.gratine ? "Gratiné" : w.classic]);
     return out;
   }
 
@@ -323,15 +428,15 @@ dialog .btn { width: 100%; margin-top: 16px; }
       .map(t => tacos() && t.id === "fries" ? card(t, "tile", true, "locked") : card(t, "tile", S.top.includes(t.id))).join("");
     if (st.id === "sauce") box.innerHTML = SAUCES.map(s => tacos() && s.id === "fromage" ? card(s, "pot", true, "locked") : card(s, "pot", S.sauce.includes(s.id))).join("");
     if (st.id === "gratine") box.innerHTML = [
-      { id: "classic", n: "Klasyczny", d: "Złota tortilla z grilla", img: "final-tacos-closed", p: zl(CFG.base) },
-      { id: "gratine", n: "Gratiné", d: "Zapiekany ser na wierzchu", img: "final-tacos-gratine", p: zl(CFG.base + CFG.gratine) }
+      { id: "classic", n: T().opt.classic[0], d: T().opt.classic[1], img: "final-tacos-closed", p: zl(CFG.base) },
+      { id: "gratine", n: T().opt.gratine[0], d: T().opt.gratine[1], img: "final-tacos-gratine", p: zl(CFG.base + CFG.gratine) }
     ].map(o => card(o, "big", (o.id === "gratine") === S.gratine)).join("");
     if (st.id === "done") box.innerHTML = '<div class="summary"><dl>' +
       lines().map(([k, v]) => "<dt>" + esc(k) + "</dt><dd>" + esc(v) + "</dd>").join("") +
       '</dl><div class="big">' + zl(price()) + '</div><div class="btns">' +
-      '<button class="btn go" type="button" data-act="show">Pokaż przy kasie</button>' +
-      '<button class="btn yel" type="button" data-act="copy">Kopiuj zamówienie</button>' +
-      '<button class="btn ghost" type="button" data-act="again">Zbuduj od nowa</button></div>' +
+      '<button class="btn go" type="button" data-act="show">' + T().act.show + '</button>' +
+      '<button class="btn yel" type="button" data-act="copy">' + T().act.copy + '</button>' +
+      '<button class="btn ghost" type="button" data-act="again">' + T().act.again + '</button></div>' +
       '<p class="fine" id="copied" aria-live="polite"></p></div>';
   }
 
@@ -418,9 +523,10 @@ dialog .btn { width: 100%; margin-top: 16px; }
     if (!base.src.endsWith(want)) base.src = want;
     base.classList.toggle("ghost", !S.base);
     const sid = st.id;
-    $("hint").textContent = !S.base ? "Przeciągnij bazę tutaj" : sid === "meat" && !S.meat.length ? "Przeciągnij mięso tutaj" :
-      sid === "top" && !S.top.length ? "Przeciągnij dodatki tutaj" : sid === "sauce" && !S.sauce.length ? "Przeciągnij sos tutaj" : "";
-    $("ringtxt").textContent = !S.base ? "Upuść, żeby zacząć" : sid === "sauce" ? "Polej tutaj" : "Upuść tutaj";
+    const h = T().hint, rg = T().ring;
+    $("hint").textContent = !S.base ? h.base : sid === "meat" && !S.meat.length ? h.meat :
+      sid === "top" && !S.top.length ? h.top : sid === "sauce" && !S.sauce.length ? h.sauce : "";
+    $("ringtxt").textContent = !S.base ? rg.start : sid === "sauce" ? rg.pour : rg.drop;
     if (popBase && !calm) base.animate([{ transform: "translate(-50%,-50%) scale(.6) rotate(-25deg)", opacity: 0 }, { transform: "translate(-50%,-50%) scale(1.05) rotate(4deg)", opacity: 1, offset: .7 }, { transform: "translate(-50%,-50%) scale(1) rotate(0)" }], { duration: 520, easing: "cubic-bezier(.2,.9,.3,1)" });
     popBase = false;
     const g = geo(), wb = wedgeBox(g), key0 = S.base + g.slots;
@@ -490,7 +596,7 @@ dialog .btn { width: 100%; margin-top: 16px; }
     const picks = S.meat.concat(topsAll(), S.step >= sIdx ? saucesAll() : S.sauce);
     const fixed = i => tacos() && (i === "fries" || i === "fromage");
     $("rlist").innerHTML = picks.concat(tacos() && S.gratine ? ["gratine"] : []).map(i => '<li><button type="button" data-rm="' + esc(i) + '"' +
-      (fixed(i) ? " disabled" : ' aria-label="Usuń: ' + esc(NAME[i] || "Gratiné") + '"') + ">" + esc(NAME[i] || "Gratiné") + "</button></li>").join("");
+      (fixed(i) ? " disabled" : ' aria-label="' + esc(T().remove + nm(i)) + '"') + ">" + esc(nm(i)) + "</button></li>").join("");
     $("rtotal").textContent = p ? zl(p) : "";
     $("btotal").textContent = p ? zl(p) : "";
     if (p && lastP && p !== lastP && !calm) ["rtotal", "btotal"].forEach(k => $(k).animate([{ transform: "scale(1)" }, { transform: "scale(1.2)" }, { transform: "scale(1)" }], { duration: 380, easing: "cubic-bezier(.22,1,.36,1)" }));
@@ -502,16 +608,15 @@ dialog .btn { width: 100%; margin-top: 16px; }
     if (nowB && ol.scrollWidth > ol.clientWidth) ol.scrollLeft = nowB.offsetLeft - ol.offsetLeft - (ol.clientWidth - nowB.offsetWidth) / 2;
     const st = cur();
     $("title").textContent = st.t;
-    $("kicker").textContent = st.id === "done" ? "Twoje zamówienie" : "Krok " + (S.step + 1) + " z " + (list.length - 1);
+    $("kicker").textContent = st.id === "done" ? T().who : T().stepOf(S.step + 1, list.length - 1);
     const cnt = st.id === "top" ? S.top.length + "/" + CFG.topMax : st.id === "sauce" ? S.sauce.length + "/" + sauceMax() : "";
     $("count").textContent = cnt; $("count").hidden = !cnt;
     const sub = $("sub"); sub.textContent = st.s; sub.classList.remove("warn");
-    const noun = !S.base ? "planszę" : tacos() ? "tortillę" : "miskę";
-    $("how").textContent = !DRAG.includes(st.id) ? "" : fine ? "Przeciągnij na " + noun + " albo kliknij." : "Przytrzymaj i przeciągnij na " + noun + " albo stuknij. Przesuń planszę w bok, by zmienić krok.";
+    $("how").textContent = !DRAG.includes(st.id) ? "" : T().how(fine, !S.base ? 0 : tacos() ? 1 : 2);
     $("back").disabled = S.step === 0;
     $("next").hidden = st.id === "done";
     $("next").disabled = !ready(st.id);
-    $("next").textContent = list[S.step + 1] && list[S.step + 1].id === "done" ? "Gotowe" : "Dalej";
+    $("next").textContent = list[S.step + 1] && list[S.step + 1].id === "done" ? T().finish : T().next;
   }
 
   function render() {
@@ -538,7 +643,7 @@ dialog .btn { width: 100%; margin-top: 16px; }
     arr.push(id); return true;
   }
   function text() {
-    return "Bon Tacos – " + title() + "\n" + lines().map(([k, v]) => k + ": " + v).join("\n") + "\nRazem: " + zl(price());
+    return "Bon Tacos – " + title() + "\n" + lines().map(([k, v]) => k + ": " + v).join("\n") + "\n" + T().total + ": " + zl(price());
   }
 
   $("opts").addEventListener("click", e => {
@@ -546,12 +651,13 @@ dialog .btn { width: 100%; margin-top: 16px; }
     if (act) {
       if (act.dataset.act === "show") {
         $("ttitle").textContent = title();
-        $("tlist").innerHTML = lines().map(([k, v]) => "<li><span>" + esc(k) + "</span>" + esc(v) + "</li>").join("");
+        const pl = lines("pl");
+        $("tlist").innerHTML = lines().map(([k, v], i) => "<li><span>" + esc(k) + "</span>" + esc(v) + (L !== "pl" && pl[i][1] !== v ? '<em lang="pl">PL: ' + esc(pl[i][1]) + "</em>" : "") + "</li>").join("");
         $("ttotal").textContent = zl(price());
         try { $("ticket").showModal(); } catch (err) { $("ticket").setAttribute("open", ""); }
       }
       if (act.dataset.act === "copy") {
-        const done = ok => { $("copied").textContent = ok ? "Skopiowano." : "Nie udało się skopiować. Pokaż ekran przy kasie."; };
+        const done = ok => { $("copied").textContent = ok ? T().copied : T().copyFail; };
         try { navigator.clipboard.writeText(text()).then(() => done(true), () => done(false)); } catch (err) { done(false); }
       }
       if (act.dataset.act === "again") { S = { base: null, meat: [], top: [], sauce: [], gratine: false, step: 0, reached: 0 }; render(); }
@@ -574,7 +680,7 @@ dialog .btn { width: 100%; margin-top: 16px; }
     if (!arr || (onlyAdd && arr.includes(id))) return false;
     const max = st === "meat" ? CFG.meatMax : st === "top" ? CFG.topMax : sauceMax();
     if (!toggle(arr, id, max)) {
-      warn(st === "top" ? "Maksymalnie " + CFG.topMax + " dodatki. Odznacz któryś." : "Maksymalnie " + sauceMax() + " sosy do wyboru. Odznacz któryś.");
+      warn(st === "top" ? T().maxTop(CFG.topMax) : T().maxSauce(sauceMax()));
       shake($("count")); return false;
     }
     if (arr.includes(id) && from) fly = { key: (st === "sauce" ? "s-" : st === "meat" ? "m-" : "t-") + id, from };
@@ -676,7 +782,7 @@ dialog .btn { width: 100%; margin-top: 16px; }
     const st = cur();
     if (dir > 0) {
       if (st.id === "done") return;
-      if (!ready(st.id)) { warn(st.id === "base" ? "Najpierw wybierz bazę." : st.id === "meat" ? "Najpierw wybierz mięso." : "Wybierz przynajmniej jeden sos."); shake($("next")); shake(tilt); return; }
+      if (!ready(st.id)) { warn(T().need[st.id] || T().need.sauce); shake($("next")); shake(tilt); return; }
       go(S.step + 1);
     } else if (S.step > 0) go(S.step - 1);
   }
@@ -705,7 +811,36 @@ dialog .btn { width: 100%; margin-top: 16px; }
   }
   fromHash();
   window.addEventListener("hashchange", () => { fromHash(); render(); });
-  render();
+
+  // ---- language: ?lang=en|tr|pl in the link, else the saved choice, else ask once (suggesting the phone's language) ----
+  function setLang(l, save) {
+    L = LANGS[l] ? l : "pl";
+    document.documentElement.lang = L; document.title = T().doc;
+    document.querySelectorAll("[data-t]").forEach(el => { el.textContent = T()[el.dataset.t]; });
+    document.querySelectorAll("[data-t-label]").forEach(el => el.setAttribute("aria-label", T()[el.dataset.tLabel]));
+    $("langbtn").innerHTML = flag(L) + L.toUpperCase(); $("langbtn").setAttribute("aria-label", T().langLbl + ": " + LANGS[L]);
+    if (save) try { localStorage.setItem("bt-lang", L); } catch (e) {}
+    render();
+  }
+  function openPicker() {
+    $("lglist").innerHTML = LK.map(l => '<button type="button" class="lg' + (l === L ? " sug" : "") + '" data-lang="' + l + '" lang="' + l + '">' + flag(l) + "<b>" + LANGS[l] + "</b></button>").join("");
+    try { $("langpick").showModal(); } catch (e) { $("langpick").setAttribute("open", ""); }
+    const sug = $("lglist").querySelector(".sug"); if (sug) sug.focus();
+  }
+  $("lglist").addEventListener("click", e => { const b = e.target.closest("[data-lang]"); if (b) { setLang(b.dataset.lang, true); $("langpick").close(); } });
+  $("langpick").addEventListener("click", e => { if (e.target === $("langpick")) $("langpick").close(); });   // tap outside = keep the suggestion
+  $("langpick").addEventListener("close", () => { try { if (!localStorage.getItem("bt-lang")) localStorage.setItem("bt-lang", L); } catch (e) {} });
+  $("langbtn").addEventListener("click", openPicker);
+  let ask = false, start = new URLSearchParams(location.search).get("lang");
+  if (!LANGS[start]) {
+    try { start = localStorage.getItem("bt-lang"); } catch (e) { start = null; }
+    if (!LANGS[start]) {
+      ask = true;
+      start = (navigator.languages || [navigator.language || ""]).map(x => String(x).slice(0, 2).toLowerCase()).find(x => LANGS[x]) || "pl";
+    }
+  }
+  setLang(start, false);
+  if (ask) setTimeout(openPicker, 450);
 }
 </script>
 </body>
