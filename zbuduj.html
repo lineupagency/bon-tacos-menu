@@ -214,6 +214,16 @@ dialog ul em { display: block; margin-top: 2px; font-style: normal; font-size: 1
   .chips button:disabled { cursor: default; }
   .drop-hot { box-shadow: inset 0 0 0 4px var(--yellow); }
 }
+/* phone: on the drag steps the trays are one sideways strip under the board, so a finger moving up drags at once and a sideways swipe scrolls */
+@media not all and (min-width: 760px) and (min-height: 560px) {
+  .opts.drag { display: flex; gap: 10px; overflow-x: auto; touch-action: pan-x; overscroll-behavior-x: contain; scroll-snap-type: x proximity; scrollbar-width: none;
+    margin: 0 calc(-1 * var(--gr)) 0 calc(-1 * var(--gl)); padding: 2px var(--gr) 6px var(--gl); scroll-padding-inline: var(--gl); }
+  .opts.drag::-webkit-scrollbar { display: none; }
+  .opts.drag .opt { flex: 0 0 calc((100% - 20px) / 3.25); scroll-snap-align: start; touch-action: pan-x; }
+  .opts.drag.two .opt { flex-basis: calc((100% - 10px) / 2); }
+}
+/* tablet: the board is to the right, so a sideways move drags and up/down scrolls the trays */
+@media (min-width: 760px) and (min-height: 560px) { .opts.drag, .opts.drag .opt { touch-action: pan-y; } }
 @media (min-width: 1200px) and (min-height: 560px) { .app { grid-template-columns: minmax(360px, 420px) minmax(0, 1fr); } }
 @media (min-width: 760px) and (max-width: 1099px) and (min-height: 560px) { .opts { grid-template-columns: repeat(2, minmax(0, 1fr)); } .brand small { display: none; } }
 @media (max-width: 380px) { .opts { gap: 8px; } .opt .nm { font-size: 12px; } }
@@ -320,7 +330,7 @@ dialog ul em { display: block; margin-top: 2px; font-style: normal; font-size: 1
         gratine: (tc, n, p) => "Gratiné to zapiekany ser na wierzchu, +" + p + ".", done: () => "Pokaż zamówienie przy kasie albo skopiuj je." },
       hint: { base: "Przeciągnij bazę tutaj", meat: "Przeciągnij mięso tutaj", top: "Przeciągnij dodatki tutaj", sauce: "Przeciągnij sos tutaj" },
       ring: { start: "Upuść, żeby zacząć", pour: "Polej tutaj", drop: "Upuść tutaj" },
-      how: (mouse, w) => { const x = ["planszę", "tortillę", "miskę"][w]; return mouse ? "Przeciągnij na " + x + " albo kliknij." : "Przytrzymaj i przeciągnij na " + x + " albo stuknij. Przesuń planszę w bok, by zmienić krok."; },
+      how: (m, w) => { const x = ["planszę", "tortillę", "miskę"][w]; return m === 0 ? "Przeciągnij na " + x + " albo kliknij." : (m === 2 ? "Przeciągnij w górę na " : "Przeciągnij na ") + x + " albo stuknij. Przesuń planszę w bok, by zmienić krok."; },
       stepOf: (a, b) => "Krok " + a + " z " + b,
       line: { meat: "Mięso", top: "Dodatki", sauce: "Sosy", ver: "Wersja", classic: "Klasyczna" },
       opt: { classic: ["Klasyczny", "Złota tortilla z grilla"], gratine: ["Gratiné", "Zapiekany ser na wierzchu"] },
@@ -338,7 +348,7 @@ dialog ul em { display: block; margin-top: 2px; font-style: normal; font-size: 1
         gratine: (tc, n, p) => "Gratiné means baked cheese on top, +" + p + ".", done: () => "Show your order at the till or copy it." },
       hint: { base: "Drag a base here", meat: "Drag the meat here", top: "Drag toppings here", sauce: "Drag a sauce here" },
       ring: { start: "Drop to start", pour: "Pour here", drop: "Drop here" },
-      how: (mouse, w) => { const x = ["board", "tortilla", "bowl"][w]; return mouse ? "Drag onto the " + x + " or click." : "Hold and drag onto the " + x + ", or tap. Swipe the board to change step."; },
+      how: (m, w) => { const x = ["board", "tortilla", "bowl"][w]; return m === 0 ? "Drag onto the " + x + " or click." : (m === 2 ? "Drag up onto the " : "Drag onto the ") + x + ", or tap. Swipe the board to change step."; },
       stepOf: (a, b) => "Step " + a + " of " + b,
       line: { meat: "Meat", top: "Toppings", sauce: "Sauces", ver: "Style", classic: "Classic" },
       opt: { classic: ["Classic", "Golden grilled tortilla"], gratine: ["Gratiné", "Baked cheese on top"] },
@@ -356,7 +366,7 @@ dialog ul em { display: block; margin-top: 2px; font-style: normal; font-size: 1
         gratine: (tc, n, p) => "Gratiné: üstü fırınlanmış peynir, +" + p + ".", done: () => "Siparişini kasada göster ya da kopyala." },
       hint: { base: "Tabanı buraya sürükle", meat: "Eti buraya sürükle", top: "Malzemeleri buraya sürükle", sauce: "Sosu buraya sürükle" },
       ring: { start: "Başlamak için bırak", pour: "Buraya dök", drop: "Buraya bırak" },
-      how: (mouse, w) => { const x = ["Ekrana", "Tortillaya", "Kaseye"][w]; return mouse ? x + " sürükle ya da tıkla." : "Basılı tut, " + x.toLocaleLowerCase("tr") + " sürükle ya da dokun. Adım değiştirmek için ekranı yana kaydır."; },
+      how: (m, w) => { const x = ["Ekrana", "Tortillaya", "Kaseye"][w]; return m === 0 ? x + " sürükle ya da tıkla." : x + (m === 2 ? " yukarı" : "") + " sürükle ya da dokun. Adım değiştirmek için ekranı yana kaydır."; },
       stepOf: (a, b) => "Adım " + a + " / " + b,
       line: { meat: "Et", top: "Malzemeler", sauce: "Soslar", ver: "Çeşit", classic: "Klasik" },
       opt: { classic: ["Klasik", "Altın renkli ızgara tortilla"], gratine: ["Gratiné", "Üstü fırınlanmış peynir"] },
@@ -442,6 +452,7 @@ dialog ul em { display: block; margin-top: 2px; font-style: normal; font-size: 1
 
   const DRAG = ["base", "meat", "top", "sauce"];
   const fine = matchMedia("(hover: hover) and (pointer: fine)").matches;
+  const shell = matchMedia("(min-width: 760px) and (min-height: 560px)");   // trays beside the board (else: strip under it)
   let lastP = null;
   const live = new Map();
   const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -612,7 +623,7 @@ dialog ul em { display: block; margin-top: 2px; font-style: normal; font-size: 1
     const cnt = st.id === "top" ? S.top.length + "/" + CFG.topMax : st.id === "sauce" ? S.sauce.length + "/" + sauceMax() : "";
     $("count").textContent = cnt; $("count").hidden = !cnt;
     const sub = $("sub"); sub.textContent = st.s; sub.classList.remove("warn");
-    $("how").textContent = !DRAG.includes(st.id) ? "" : T().how(fine, !S.base ? 0 : tacos() ? 1 : 2);
+    $("how").textContent = !DRAG.includes(st.id) ? "" : T().how(fine ? 0 : shell.matches ? 1 : 2, !S.base ? 0 : tacos() ? 1 : 2);
     $("back").disabled = S.step === 0;
     $("next").hidden = st.id === "done";
     $("next").disabled = !ready(st.id);
@@ -728,7 +739,7 @@ dialog ul em { display: block; margin-top: 2px; font-style: normal; font-size: 1
   $("opts").addEventListener("pointerdown", e => {
     const card = e.target.closest(".opt");
     if (drag || !card || card.classList.contains("locked") || e.button > 0 || !DRAG.includes(cur().id)) return;
-    drag = { card, id: card.dataset.id, st: cur().id, pid: e.pointerId, x0: e.clientX, y0: e.clientY, x: e.clientX, y: e.clientY, touch: e.pointerType !== "mouse", on: false };
+    drag = { card, id: card.dataset.id, st: cur().id, pid: e.pointerId, x0: e.clientX, y0: e.clientY, x: e.clientX, y: e.clientY, touch: e.pointerType !== "mouse", on: false, axis: shell.matches ? "x" : "y" };
     if (drag.touch) drag.timer = setTimeout(() => { if (drag && !drag.on) lift(); }, 280);
   });
   document.addEventListener("pointermove", e => {
@@ -736,8 +747,11 @@ dialog ul em { display: block; margin-top: 2px; font-style: normal; font-size: 1
     d.x = e.clientX; d.y = e.clientY;
     if (d.on) return;
     const m = Math.hypot(d.x - d.x0, d.y - d.y0);
-    if (!d.touch && m > 6) lift();
-    else if (d.touch && m > 10) endDrag();   // the finger is scrolling the page, not dragging
+    if (!d.touch) { if (m > 6) lift(); return; }
+    if (m < 8) return;
+    // a finger moving toward the board drags at once; moving the other way scrolls the trays (hold still works for any direction)
+    const dx = Math.abs(d.x - d.x0), dy = Math.abs(d.y - d.y0);
+    if (d.axis === "y" ? dy > dx : dx > dy) lift(); else endDrag();
   });
   document.addEventListener("pointerup", e => {
     const d = drag; if (!d || e.pointerId !== d.pid) return;
