@@ -60,7 +60,7 @@ button { font: inherit; color: inherit; }
 .stage { position: relative; width: min(94cqw, 92cqh); aspect-ratio: 1; }
 .base { position: absolute; left: 50%; top: 50%; width: 88%; transform: translate(-50%, -50%); transition: opacity .3s, transform .45s ease; filter: drop-shadow(0 12px 16px rgba(40, 0, 6, .5)); }
 .layers { position: absolute; inset: 0; transition: opacity .35s, transform .45s ease; }
-.pile { position: absolute; height: auto; filter: drop-shadow(0 6px 6px rgba(40, 0, 6, .35)); transform: translate(-50%, -50%) rotate(var(--r)); transition: left .35s ease, top .35s ease, width .35s ease; pointer-events: none; }
+.pile { position: absolute; height: auto; filter: drop-shadow(0 6px 6px rgba(40, 0, 6, .35)); transform: translate(-50%, -50%) rotate(var(--r)); pointer-events: none; }
 .drizzle, .pour { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%) rotate(var(--r)); pointer-events: none; }
 .drizzle { opacity: .95; height: auto; }
 .pour { aspect-ratio: 1; z-index: 4; }
@@ -72,7 +72,7 @@ button { font: inherit; color: inherit; }
 .wedge img { position: absolute; height: auto; transform: translate(-50%, -50%) rotate(var(--r)); }
 .tilt { position: relative; transition: transform .35s cubic-bezier(.2, .8, .3, 1); will-change: transform; }
 .tilt.live { transition: none; }
-.ring { position: absolute; inset: 3%; z-index: 7; border-radius: 50%; pointer-events: none; opacity: 0; transform: scale(.92); transition: opacity .2s, transform .25s cubic-bezier(.2, .9, .3, 1.3); }
+.ring { position: absolute; inset: 3%; z-index: 7; border-radius: 50%; pointer-events: none; opacity: 0; transform: scale(.92); transition: opacity .2s, transform .25s cubic-bezier(.22, 1, .36, 1); }
 .ring::before { content: ""; position: absolute; inset: 0; border-radius: 50%; border: 3px dashed rgba(255, 255, 255, .7); animation: spin 14s linear infinite; }
 .ring span { position: absolute; left: 50%; top: 9%; transform: translate(-50%, -50%); padding: 8px 16px; border-radius: 999px; background: #fff; color: var(--ink); font-weight: 700; font-size: 14px; white-space: nowrap; box-shadow: 0 8px 20px -8px rgba(0, 0, 0, .5); transition: background .2s; }
 .drop-ready .ring { opacity: 1; transform: scale(1); }
@@ -85,13 +85,13 @@ button { font: inherit; color: inherit; }
 .ghost-drag { position: fixed; left: 0; top: 0; z-index: 60; height: auto; pointer-events: none; will-change: transform; filter: drop-shadow(0 18px 16px rgba(18, 22, 24, .38)); }
 body.dragging, body.dragging * { cursor: grabbing !important; -webkit-user-select: none; user-select: none; }
 .flyer { position: fixed; z-index: 50; height: auto; pointer-events: none; will-change: transform; filter: drop-shadow(0 14px 12px rgba(18, 22, 24, .35)); }
-.final { position: absolute; left: 50%; top: 52%; width: 74%; transform: translate(-50%, -50%) scale(.6); opacity: 0; transition: opacity .4s .25s, transform .5s .25s cubic-bezier(.2, .9, .3, 1.2); filter: drop-shadow(0 12px 14px rgba(40, 0, 6, .5)); }
+.final { position: absolute; left: 50%; top: 52%; width: 74%; transform: translate(-50%, -50%) scale(.6); opacity: 0; transition: opacity .4s .25s, transform .5s .25s cubic-bezier(.22, 1, .36, 1); filter: drop-shadow(0 12px 14px rgba(40, 0, 6, .5)); }
 .stage.folded .base { opacity: 0; transform: translate(-50%, -50%) scale(.55); }
 .stage.folded .layers { opacity: 0; transform: scale(.55); }
 .stage.folded .final { opacity: 1; transform: translate(-50%, -50%) scale(1); }
 .hint { position: absolute; left: 50%; bottom: 14px; transform: translateX(-50%); padding: 6px 14px; border-radius: 999px; background: rgba(18, 22, 24, .55); color: #fff; font-weight: 600; font-size: 13px; white-space: nowrap; }
 .hint:empty { display: none; }
-.stamp { position: absolute; right: 16px; top: 16px; z-index: 6; padding: 7px 14px 6px; border-radius: 10px; background: var(--yellow); font-family: var(--display); font-size: 15px; text-transform: uppercase; transform: rotate(6deg) scale(0); transition: transform .35s .45s cubic-bezier(.2, .9, .3, 1.4); }
+.stamp { position: absolute; right: 16px; top: 16px; z-index: 6; padding: 7px 14px 6px; border-radius: 10px; background: var(--yellow); font-family: var(--display); font-size: 15px; text-transform: uppercase; transform: rotate(6deg) scale(0); transition: transform .35s .45s cubic-bezier(.22, 1, .36, 1); }
 .screen.finished .stamp { transform: rotate(6deg) scale(1); }
 
 /* step head and trays */
@@ -493,7 +493,7 @@ dialog .btn { width: 100%; margin-top: 16px; }
       (fixed(i) ? " disabled" : ' aria-label="Usuń: ' + esc(NAME[i] || "Gratiné") + '"') + ">" + esc(NAME[i] || "Gratiné") + "</button></li>").join("");
     $("rtotal").textContent = p ? zl(p) : "";
     $("btotal").textContent = p ? zl(p) : "";
-    if (p && lastP && p !== lastP && !calm) ["rtotal", "btotal"].forEach(k => $(k).animate([{ transform: "scale(1)" }, { transform: "scale(1.2)" }, { transform: "scale(1)" }], { duration: 380, easing: "cubic-bezier(.2,.9,.3,1.3)" }));
+    if (p && lastP && p !== lastP && !calm) ["rtotal", "btotal"].forEach(k => $(k).animate([{ transform: "scale(1)" }, { transform: "scale(1.2)" }, { transform: "scale(1)" }], { duration: 380, easing: "cubic-bezier(.22,1,.36,1)" }));
     lastP = p;
     const list = steps();
     $("steps").innerHTML = list.map((x, i) => '<li><button type="button" data-step="' + i + '" class="' + (i === S.step ? "now" : i < S.step || i <= S.reached ? "done" : "") + '"' +
