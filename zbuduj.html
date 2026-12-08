@@ -11,6 +11,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Climate+Crisis&family=Poppins:wght@400;500;600;700;800;900&display=swap">
+<script type="importmap">{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js", "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/" } }</script>
 <style>
 /* VOICE everyday and appetising, calm and quick to tap, same menu-board voice as the QR menu
    IDEA the build-your-own counter screen: ingredient trays on the left, your tortilla or bowl on a big red screen beside them, the order written on the screen
@@ -202,6 +203,9 @@ dialog ul em { display: block; margin-top: 2px; font-style: normal; font-size: 1
 .arload { position: absolute; inset: 0; display: grid; place-items: center; font-weight: 600; color: var(--muted); }
 .arload:empty { display: none; }
 .arcard .btn { width: 100%; }
+.xrui { position: fixed; inset: 0; z-index: 90; pointer-events: none; font-family: var(--body); }
+.xrui button { pointer-events: auto; position: absolute; right: 18px; top: max(18px, env(safe-area-inset-top, 0px)); width: 48px; height: 48px; border: 0; border-radius: 50%; background: rgba(18, 22, 24, .6); color: #fff; font-size: 28px; line-height: 1; }
+.xrui p { position: absolute; left: 50%; bottom: max(36px, env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); width: max-content; max-width: calc(100% - 40px); margin: 0; padding: 12px 18px; border-radius: 999px; background: rgba(18, 22, 24, .7); color: #fff; font-weight: 600; font-size: 15px; text-align: center; }
 .arcard .fine { margin: 0; text-align: center; }
 
 /* tablet and laptop: one screen, nothing scrolls but the trays */
@@ -295,6 +299,7 @@ dialog ul em { display: block; margin-top: 2px; font-style: normal; font-size: 1
     <p class="fine" id="arnote"></p>
   </div>
 </div>
+<div class="xrui" id="xrui" hidden><button type="button" id="xrclose" aria-label="Close">×</button><p id="xrhint"></p></div>
 <dialog class="langpick" id="langpick" aria-labelledby="lgtitle">
   <img class="lg-logo" src="favicon.svg" alt="" width="56" height="56">
   <h2 id="lgtitle">Cześć · Hello · Merhaba</h2>
@@ -364,7 +369,8 @@ dialog ul em { display: block; margin-top: 2px; font-style: normal; font-size: 1
       need: { base: "Najpierw wybierz bazę.", meat: "Najpierw wybierz mięso.", sauce: "Wybierz przynajmniej jeden sos." },
       ar: { btn: "Zobacz na stole (AR)", size: "Przykładowy rozmiar", go: "Otwórz kamerę i postaw na stole", load: "Przygotowuję model 3D…", fail: "Nie udało się wczytać 3D. Spróbuj jeszcze raz.",
         note: "AR działa na telefonie: iPhone (Safari) albo Android z Chrome. Tutaj obróć model palcem lub myszką.", phone: "Skieruj telefon na stół i powoli nim poruszaj, aż model stanie na blacie. Ma prawdziwy rozmiar i zostaje w miejscu.",
-        rice: "Android: powoli przesuwaj telefon nad stołem, aż miska na nim stanie. Jeśli wyląduje za daleko, przeciągnij ją palcem na stół." } },
+        rice: "Pierścień pokaże, gdzie stanie miska. Stuknij, żeby ją postawić. Ma prawdziwy rozmiar.",
+        xr: { search: "Powoli przesuwaj telefon nad stołem…", tap: "Stuknij, żeby postawić miskę tutaj", placed: "Stoi! Stuknij jeszcze raz, żeby ją przestawić." } } },
     en: { doc: "Build your own tacos – Bon Tacos", brand: "Build your own", brandSub: "Tacos or rice box, step by step", stepsLbl: "Steps", backMenu: "Back to the menu", menu: "Menu", langLbl: "Language",
       stamp: "Done!", who: "Your order", back: "Back", next: "Next", finish: "Done", showFine: "Show this screen at the till.", total: "Total", close: "Close", yourSet: "Your meal", veg: "veggie",
       tab: { base: "Base", meat: "Meat", top: "Toppings", sauce: "Sauce", gratine: "Gratiné", done: "Done" },
@@ -385,7 +391,8 @@ dialog ul em { display: block; margin-top: 2px; font-style: normal; font-size: 1
       need: { base: "Choose a base first.", meat: "Choose a meat first.", sauce: "Choose at least one sauce." },
       ar: { btn: "See it on your table (AR)", size: "Sample size", go: "Open the camera and place it on your table", load: "Preparing the 3D model…", fail: "Couldn't load the 3D model. Please try again.",
         note: "AR works on phones: iPhone (Safari) or Android with Chrome. Here you can turn the model with your finger or mouse.", phone: "Point your phone at the table and move it slowly until the model sits on it. It's real size and stays in place.",
-        rice: "Android: move your phone slowly over the table until the bowl sits on it. If it lands too far away, drag it onto the table with one finger." } },
+        rice: "A ring shows where the bowl will stand. Tap to place it. It's real size.",
+        xr: { search: "Move your phone slowly over the table…", tap: "Tap to place the bowl here", placed: "Placed! Tap again to move it." } } },
     tr: { doc: "Kendi tacosunu yap – Bon Tacos", brand: "Kendin yap", brandSub: "Tacos ya da rice box, adım adım", stepsLbl: "Adımlar", backMenu: "Menüye dön", menu: "Menü", langLbl: "Dil",
       stamp: "Hazır!", who: "Siparişin", back: "Geri", next: "İleri", finish: "Bitir", showFine: "Bu ekranı kasada göster.", total: "Toplam", close: "Kapat", yourSet: "Senin menün", veg: "vejetaryen",
       tab: { base: "Taban", meat: "Et", top: "Malzemeler", sauce: "Sos", gratine: "Gratiné", done: "Hazır" },
@@ -406,7 +413,8 @@ dialog ul em { display: block; margin-top: 2px; font-style: normal; font-size: 1
       need: { base: "Önce bir taban seç.", meat: "Önce bir et seç.", sauce: "En az bir sos seç." },
       ar: { btn: "Masanda gör (AR)", size: "Örnek ölçü", go: "Kamerayı aç ve masaya koy", load: "3D model hazırlanıyor…", fail: "3D model yüklenemedi. Tekrar dene.",
         note: "AR telefonda çalışır: iPhone (Safari) ya da Chrome'lu Android. Burada modeli parmağınla ya da fareyle çevirebilirsin.", phone: "Telefonunu masaya doğrult ve model masaya oturana kadar yavaşça gezdir. Gerçek boyutundadır ve yerinde kalır.",
-        rice: "Android: kase masaya oturana kadar telefonu masanın üzerinde yavaşça gezdir. Uzağa düşerse tek parmakla masaya sürükle." } }
+        rice: "Halka kasenin duracağı yeri gösterir. Yerleştirmek için dokun. Gerçek boyutundadır.",
+        xr: { search: "Telefonu masanın üzerinde yavaşça gezdir…", tap: "Kaseyi buraya koymak için dokun", placed: "Yerleştirildi! Taşımak için tekrar dokun." } } }
   };
   const T = () => TX[L];
   // round flags, drawn inline so they look the same on every phone (Windows shows no flag emoji)
@@ -892,7 +900,7 @@ dialog ul em { display: block; margin-top: 2px; font-style: normal; font-size: 1
     out.getContext("2d").drawImage(cv, P(6), P(6), P(88), P(88), 0, 0, 1024, 1024);
     return out;
   }
-  let arRun = 0;
+  let arRun = 0, arTop = null, xrOK = null;
   const cm = v => { const n = Math.round(v * 1000) / 10; return (L === "en" ? String(n) : String(n).replace(".", ",")) + " cm"; };
   async function openAR() {
     const run = ++arRun, t = T().ar, wrap = $("arwrap"), rice = !tacos(), M = MODELS[rice ? "rice" : S.gratine ? "gratine" : "tacos"];
@@ -901,11 +909,12 @@ dialog ul em { display: block; margin-top: 2px; font-style: normal; font-size: 1
     $("arview").querySelectorAll("model-viewer").forEach(m => m.remove()); $("arload").textContent = t.load;
     wrap.hidden = false; $("arclose").focus();
     try {
-      const [, top] = await Promise.all([import(MV), rice ? composeTop() : null]);
+      const [, top, xr] = await Promise.all([import(MV), rice ? composeTop() : null, rice ? import("./xr.js").then(x => x.supported()).catch(() => false) : false]);
+      arTop = top; xrOK = xr;
       if (run !== arRun || wrap.hidden) return;
       const mv = document.createElement("model-viewer");
       // Android: Google's own AR viewer pins the tacos to the table; the rice box needs the browser's AR to show the customer's own top
-      Object.entries({ src: M.src, alt: title(), ar: "", "ar-modes": rice ? "webxr scene-viewer quick-look" : "scene-viewer webxr quick-look", "ar-scale": "fixed", "ar-placement": "floor",
+      Object.entries({ src: M.src, alt: title(), ar: "", "ar-modes": rice ? "scene-viewer quick-look" : "scene-viewer webxr quick-look", "ar-scale": "fixed", "ar-placement": "floor",
         "camera-controls": "", "touch-action": "pan-y", "shadow-intensity": "1", "shadow-softness": ".8", "environment-image": "neutral", exposure: "1.05",
         "camera-orbit": "25deg 62deg auto", "interaction-prompt": "none" }).forEach(([k, v]) => mv.setAttribute(k, v));
       mv.addEventListener("load", async () => {
@@ -915,7 +924,7 @@ dialog ul em { display: block; margin-top: 2px; font-style: normal; font-size: 1
         }
         if (run !== arRun) return;
         $("arload").textContent = "";
-        const can = mv.canActivateAR; $("argo").hidden = !can; $("argo").textContent = t.go; $("arnote").textContent = !can ? t.note : rice ? t.rice : t.phone;
+        const can = mv.canActivateAR || xrOK; $("argo").hidden = !can; $("argo").textContent = t.go; $("arnote").textContent = !can ? t.note : rice ? t.rice : t.phone;
       }, { once: true });
       mv.addEventListener("error", () => { $("arload").textContent = t.fail; }, { once: true });
       $("arview").appendChild(mv);
@@ -925,7 +934,18 @@ dialog ul em { display: block; margin-top: 2px; font-style: normal; font-size: 1
     arRun++; $("arwrap").hidden = true;
     $("arview").querySelectorAll("model-viewer").forEach(m => m.remove());
   }
-  $("argo").addEventListener("click", () => { const mv = $("arview").querySelector("model-viewer"); if (mv) mv.activateAR(); });
+  $("argo").addEventListener("click", async () => {
+    const mv = $("arview").querySelector("model-viewer");
+    if (!tacos() && xrOK && arTop) {          // Android rice box: our own AR that keeps the bowl on the table
+      const t = T().ar;
+      try {
+        const xr = await import("./xr.js");
+        await xr.start({ src: MODELS.rice.src, top: arTop, ui: $("xrui"), hint: $("xrhint"), closeBtn: $("xrclose"), say: k => { $("xrhint").textContent = t.xr[k]; } });
+        return;
+      } catch (e) { $("xrui").hidden = true; }
+    }
+    if (mv) mv.activateAR();
+  });
   $("arclose").addEventListener("click", closeAR);
   $("arwrap").addEventListener("click", e => { if (e.target === $("arwrap")) closeAR(); });
 
