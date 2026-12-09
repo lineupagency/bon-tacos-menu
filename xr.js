@@ -3,26 +3,44 @@
 // Tap places the bowl and pins it there (with an anchor when the phone supports it); tap again to move it.
 import * as THREE from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
+import { RGBELoader } from "three/addons/loaders/RGBELoader.js";
+import { XREstimatedLight } from "three/addons/webxr/XREstimatedLight.js";
 
 export async function supported() {
   try { return !!navigator.xr && await navigator.xr.isSessionSupported("immersive-ar"); } catch (e) { return false; }
 }
 
-export async function start({ src, top, ui, hint, closeBtn, say }) {
+export async function start({ src, top, env, ui, hint, closeBtn, say }) {
   // ask for the camera straight away (the browser only allows it right after the tap), load the bowl while it opens
   ui.hidden = false;
   let session;
   try {
-    session = await navigator.xr.requestSession("immersive-ar", { requiredFeatures: ["hit-test", "local"], optionalFeatures: ["dom-overlay", "anchors"], domOverlay: { root: ui } });
+    session = await navigator.xr.requestSession("immersive-ar", { requiredFeatures: ["hit-test", "local"], optionalFeatures: ["dom-overlay", "anchors", "light-estimation"], domOverlay: { root: ui } });
   } catch (e) { ui.hidden = true; throw e; }
   say("search");
   const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
   renderer.setPixelRatio(Math.min(2, devicePixelRatio)); renderer.setSize(innerWidth, innerHeight);
   renderer.xr.enabled = true; renderer.xr.setReferenceSpaceType("local");
+  renderer.toneMapping = THREE.NeutralToneMapping; renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.domElement.style.display = "none"; document.body.appendChild(renderer.domElement);
   const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera();
-  scene.add(new THREE.HemisphereLight(0xffffff, 0x8a7a66, 2.4));
-  const sun = new THREE.DirectionalLight(0xffffff, 1.4); sun.position.set(.3, 1, .4); scene.add(sun);
+  // light: a warm café environment until the phone reports the room's own light, then the room's light and colour
+  const hemi = new THREE.HemisphereLight(0xffffff, 0x8a7a66, .7), sun = new THREE.DirectionalLight(0xffffff, .9);
+  sun.position.set(.3, 1, .4); scene.add(hemi, sun);
+  let cafe = null, roomLight = false;
+  if (env) new RGBELoader().loadAsync(env).then(t => {
+    const pm = new THREE.PMREMGenerator(renderer); cafe = pm.fromEquirectangular(t).texture; t.dispose(); pm.dispose();
+    if (!roomLight) scene.environment = cafe;
+  }).catch(() => { hemi.intensity = 2.4; sun.intensity = 1.4; });
+  else { hemi.intensity = 2.4; sun.intensity = 1.4; }
+  const xrLight = new XREstimatedLight(renderer);
+  xrLight.addEventListener("estimationstart", () => {
+    roomLight = true; scene.add(xrLight); scene.remove(hemi, sun);
+    if (xrLight.environment) scene.environment = xrLight.environment;
+  });
+  xrLight.addEventListener("estimationend", () => {
+    roomLight = false; scene.remove(xrLight); scene.add(hemi, sun); scene.environment = cafe;
+  });
 
   let gltf;
   try { gltf = await new GLTFLoader().loadAsync(src); } catch (e) { session.end().catch(() => {}); ui.hidden = true; throw e; }

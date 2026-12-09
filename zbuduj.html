@@ -863,14 +863,26 @@ dialog ul em { display: block; margin-top: 2px; font-style: normal; font-size: 1
 
   // ---- AR: ready-made models (createurowntaco/_ar/build_models.py), sample sizes in metres until the restaurant measures ----
   const MODELS = { tacos: { src: "models/tacos-classic.glb", w: .25, d: .18, h: .06 }, gratine: { src: "models/tacos-gratine.glb", w: .25, d: .184, h: .07 },
-    rice: { src: "models/rice-bowl.glb", w: .165, d: .165, h: .092 } };
+    rice: { src: "models/rice-bowl.glb", w: .165, d: .165, h: .081 } };
+  const ENV = "models/env.hdr";             // warm café light for the 3D preview (Poly Haven, CC0)
   const MV = "https://ajax.googleapis.com/ajax/libs/model-viewer/4.0.0/model-viewer.min.js";
   const loadImg = src => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = src; });
   // The rice box top exactly as the board shows it: wedges, meat in the middle, sauce lines.
+  // Also returns, for the 3D bowl, a height map (how high each layer piles up) and a gloss map (where the sauce shines).
+  const HMAX = .025, LAYER_H = { top: .009 / HMAX, meat: .013 / HMAX, sauce: .002 / HMAX };
+  function sil(im) {                       // white cut-out of a photo (its shape only)
+    const w = im.naturalWidth || im.width, h = im.naturalHeight || im.height, c = document.createElement("canvas"); c.width = w; c.height = h;
+    const k = c.getContext("2d"); k.drawImage(im, 0, 0); k.globalCompositeOperation = "source-in"; k.fillStyle = "#fff"; k.fillRect(0, 0, w, h);
+    return c;
+  }
   async function composeTop() {
     const N = 1400, P = v => v / 100 * N, cv = document.createElement("canvas"); cv.width = cv.height = N;
     const x = cv.getContext("2d"), g = geo(), wb = wedgeBox(g), b = BASES.find(z => z.id === S.base);
-    const draw = (c, im, cx, cy, w, deg) => { const h = w * im.naturalHeight / im.naturalWidth; c.save(); c.translate(cx, cy); c.rotate(deg * Math.PI / 180); c.drawImage(im, -w / 2, -h / 2, w, h); c.restore(); };
+    const M2 = 700, layer = () => { const c = document.createElement("canvas"); c.width = c.height = M2; const k = c.getContext("2d");
+      k.fillStyle = "#000"; k.fillRect(0, 0, M2, M2); k.scale(M2 / N, M2 / N); k.globalCompositeOperation = "lighter"; return k; };
+    const hx = layer(), gx = layer();
+    const draw = (c, im, cx, cy, w, deg) => { const h = w * (im.naturalHeight || im.height) / (im.naturalWidth || im.width); c.save(); c.translate(cx, cy); c.rotate(deg * Math.PI / 180); c.drawImage(im, -w / 2, -h / 2, w, h); c.restore(); };
+    const onto = (k, alpha, fn) => { k.save(); k.globalAlpha = alpha; fn(k); k.restore(); };
     draw(x, await loadImg(img(b.stage)), N / 2, N / 2, P(88), 0);
     const tops = topsAll();
     for (let i = 0; i < tops.length; i++) {
@@ -886,21 +898,29 @@ dialog ul em { display: block; margin-top: 2px; font-style: normal; font-size: 1
       [[q(wb.inR * 2), 0], [q(wb.inR * 2 + 6), 1], [q(g.R * 2 - 3), 1], [q(g.R * 2 + 1), 0]].forEach(([k, v]) => rg.addColorStop(k, "rgba(0,0,0," + v + ")"));
       c.fillStyle = rg; c.fillRect(-N, -N, 3 * N, 3 * N);
       x.drawImage(o, 0, 0);
+      onto(hx, LAYER_H.top, k => k.drawImage(sil(o), 0, 0));
     }
     x.save(); x.shadowColor = "rgba(40,0,6,.35)"; x.shadowBlur = P(1); x.shadowOffsetY = P(.6);
-    for (const id of S.meat) draw(x, await loadImg(img("pile-" + id)), N / 2, N / 2, P(g.c), hash(id) % 50 - 25);
+    for (const id of S.meat) {
+      const im = await loadImg(img("pile-" + id)), deg = hash(id) % 50 - 25;
+      draw(x, im, N / 2, N / 2, P(g.c), deg);
+      onto(hx, LAYER_H.meat, k => draw(k, sil(im), N / 2, N / 2, P(g.c), deg));
+      onto(gx, .25, k => draw(k, sil(im), N / 2, N / 2, P(g.c), deg));
+    }
     x.restore();
     const sauces = saucesAll();
     for (let i = 0; i < sauces.length; i++) {
-      const sc = SAUCES.find(z => z.id === sauces[i]);
+      const sc = SAUCES.find(z => z.id === sauces[i]), im = await loadImg(img("drizzle-" + sc.dz)), w = P(g.R * 2 * (1 - i * .07)), deg = [0, 60, -60][i % 3];
       x.save(); x.globalAlpha = .95; if ("filter" in x) x.filter = sc.f || "none";
-      draw(x, await loadImg(img("drizzle-" + sc.dz)), N / 2, N / 2, P(g.R * 2 * (1 - i * .07)), [0, 60, -60][i % 3]); x.restore();
+      draw(x, im, N / 2, N / 2, w, deg); x.restore();
+      onto(hx, LAYER_H.sauce, k => draw(k, sil(im), N / 2, N / 2, w, deg));
+      onto(gx, 1, k => draw(k, sil(im), N / 2, N / 2, w, deg));
     }
-    const out = document.createElement("canvas"); out.width = out.height = 1024;
-    out.getContext("2d").drawImage(cv, P(6), P(6), P(88), P(88), 0, 0, 1024, 1024);
-    return out;
+    const crop = (src, size) => { const c = document.createElement("canvas"); c.width = c.height = size;
+      const f = src.width / N; c.getContext("2d").drawImage(src, P(6) * f, P(6) * f, P(88) * f, P(88) * f, 0, 0, size, size); return c; };
+    return { color: crop(cv, 1024), height: crop(hx.canvas, 512), gloss: crop(gx.canvas, 512), hmax: HMAX };
   }
-  let arRun = 0, arTop = null, xrOK = null;
+  let arRun = 0, arTop = null, arSrc = null, arBlob = null, xrOK = null;
   const cm = v => { const n = Math.round(v * 1000) / 10; return (L === "en" ? String(n) : String(n).replace(".", ",")) + " cm"; };
   async function openAR() {
     const run = ++arRun, t = T().ar, wrap = $("arwrap"), rice = !tacos(), M = MODELS[rice ? "rice" : S.gratine ? "gratine" : "tacos"];
@@ -909,18 +929,19 @@ dialog ul em { display: block; margin-top: 2px; font-style: normal; font-size: 1
     $("arview").querySelectorAll("model-viewer").forEach(m => m.remove()); $("arload").textContent = t.load;
     wrap.hidden = false; $("arclose").focus();
     try {
-      const [, top, xr] = await Promise.all([import(MV), rice ? composeTop() : null, rice ? import("./xr.js").then(x => x.supported()).catch(() => false) : false]);
-      arTop = top; xrOK = xr;
+      const [, top, xr, b3] = await Promise.all([import(MV), rice ? composeTop() : null, rice ? import("./xr.js").then(x => x.supported()).catch(() => false) : false,
+        rice ? import("./bowl3d.js").catch(e => { console.warn("3D bowl:", e); return null; }) : null]);
+      arTop = top; xrOK = xr; arSrc = M.src;
       if (run !== arRun || wrap.hidden) return;
       const mv = document.createElement("model-viewer");
       // Android: Google's own AR viewer pins the tacos to the table; the rice box needs the browser's AR to show the customer's own top
-      Object.entries({ src: M.src, alt: title(), ar: "", "ar-modes": rice ? "scene-viewer quick-look" : "scene-viewer webxr quick-look", "ar-scale": "fixed", "ar-placement": "floor",
-        "camera-controls": "", "touch-action": "pan-y", "shadow-intensity": "1", "shadow-softness": ".8", "environment-image": "neutral", exposure: "1.05",
+      Object.entries({ src: arSrc, alt: title(), ar: "", "ar-modes": rice ? "scene-viewer quick-look" : "scene-viewer webxr quick-look", "ar-scale": "fixed", "ar-placement": "floor",
+        "camera-controls": "", "touch-action": "pan-y", "shadow-intensity": "1", "shadow-softness": ".8", "environment-image": ENV, exposure: rice ? "1.45" : "1.3",
         "camera-orbit": "25deg 62deg auto", "interaction-prompt": "none" }).forEach(([k, v]) => mv.setAttribute(k, v));
       mv.addEventListener("load", async () => {
-        if (top) {
+        if (top && !mv.src.startsWith("blob:")) {          // straight away: the customer's top painted onto the plain bowl
           const m = mv.model.materials.find(x => x.name === "top");
-          if (m) m.pbrMetallicRoughness.baseColorTexture.setTexture(await mv.createTexture(top.toDataURL("image/jpeg", .9)));
+          if (m) m.pbrMetallicRoughness.baseColorTexture.setTexture(await mv.createTexture(top.color.toDataURL("image/jpeg", .9)));
         }
         if (run !== arRun) return;
         $("arload").textContent = "";
@@ -928,6 +949,12 @@ dialog ul em { display: block; margin-top: 2px; font-style: normal; font-size: 1
       }, { once: true });
       mv.addEventListener("error", () => { $("arload").textContent = t.fail; }, { once: true });
       $("arview").appendChild(mv);
+      // then the real thing: the customer's own bowl in 3D (toppings pile up, sauce shines), swapped in when it's ready
+      if (top && b3) b3.build(M.src, top).then(url => {
+        if (run !== arRun) { URL.revokeObjectURL(url); return; }
+        if (arBlob) URL.revokeObjectURL(arBlob);
+        arBlob = arSrc = url; mv.src = url;
+      }).catch(e => console.warn("3D bowl:", e));
     } catch (err) { if (run === arRun) $("arload").textContent = t.fail; }
   }
   function closeAR() {
@@ -940,11 +967,14 @@ dialog ul em { display: block; margin-top: 2px; font-style: normal; font-size: 1
       const t = T().ar;
       try {
         const xr = await import("./xr.js");
-        await xr.start({ src: MODELS.rice.src, top: arTop, ui: $("xrui"), hint: $("xrhint"), closeBtn: $("xrclose"), say: k => { $("xrhint").textContent = t.xr[k]; } });
+        await xr.start({ src: arSrc, top: arSrc === arBlob ? null : arTop.color, env: ENV, ui: $("xrui"), hint: $("xrhint"), closeBtn: $("xrclose"), say: k => { $("xrhint").textContent = t.xr[k]; } });
         return;
       } catch (e) { $("xrui").hidden = true; }
     }
-    if (mv) mv.activateAR();
+    if (!mv) return;
+    // Google's AR viewer can't open a model made in the browser: give it the plain bowl file (iPhone Quick Look takes the built one)
+    if (mv.src.startsWith("blob:") && /android/i.test(navigator.userAgent)) mv.src = new URL(MODELS.rice.src, location.href).href;
+    mv.activateAR();
   });
   $("arclose").addEventListener("click", closeAR);
   $("arwrap").addEventListener("click", e => { if (e.target === $("arwrap")) closeAR(); });
